@@ -1,0 +1,108 @@
+﻿user_input,retrieved_contexts,response,reference,faithfulness,answer_relevancy,context_precision,context_recall
+한미 정상 통화 관련 공식 브리핑이 있었나요?,"['[1차 AI 분류기(RoBERTa) 판별 결과] 판정: REAL, 정상(REAL) 확률: 53.54%, 왜곡 의심(FAKE) 확률: 46.46%', '[외교부] 보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근) 상세보기|보도참고 및 설명자료 - un.mofa.go.kr: [외교부] 보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근) 상세보기|보도참고 및 설명자료 - un.mofa.go.kr | [외교부 공식문서] 보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근) 상세보기|보도참고 및 설명자료 - un.mofa.go.kr (발행: Thu, 20 Jun 2019 07:00:00 GMT)', '[외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - do.mofa.go.kr: [외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - do.mofa.go.kr | [외교부 공식문서] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - do.mofa.go.kr (발행: Tue, 16 Dec 2025 08:00:00 GMT)', '[외교부] 한미 외교장관 통화(3.16.) 결과 상세보기|보도자료 - cl.mofa.go.kr: [외교부] 한미 외교장관 통화(3.16.) 결과 상세보기|보도자료 - cl.mofa.go.kr | [외교부 공식문서] 한미 외교장관 통화(3.16.) 결과 상세보기|보도자료 - cl.mofa.go.kr (발행: Mon, 16 Mar 2026 18:23:28 GMT)', '[외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - mofa.go.kr: [외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - mofa.go.kr | [외교부 공식문서] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - mofa.go.kr (발행: Tue, 16 Dec 2025 08:00:00 GMT)']","### 1. 최종 판정
+- **[공식 자료 확인 불가]**
+
+### 2. AI 분류기(RoBERTa) 1차 문체 분석
+- 1차 분류기 분석 결과, 정상(REAL) 확률이 53.54%, 왜곡 의심(FAKE) 확률이 46.46%로 나타났습니다.
+
+### 3. 공공기관 공식 자료 대조 결과
+- 제공된 공공/정책 자료만으로는 명확히 확인되지 않습니다. 다만, 외교부의 '4월 한미 정상회담 10분에 불과 보도는 사실무근' 보도 해명자료, '한미 정상회담 Joint Fact Sheet 후속 협의' 보도자료, 그리고 '한미 외교장관 통화(3.16.) 결과' 보도자료 등이 관련 참고 자료로 검색되었습니다.
+
+### 4. 참고 출처
+- 외교부: 보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근) (https://news.google.com/rss/articles/CBMinwJBVV95cUxPTFNUSmpieThxTGFVTHlnZk1fUTBuYjFTRUdHU2wtMVE5NlpWa1o3ekxxMFRzZEJldzZXeHVBRy05WmY4WGdCUHNoZjJJVC1Kb3BZbnNvUTRwcUZqS1lSMnJSZFk2SUk5U09Hd2l0ZU14RGlqRnZGTlI5Yzl6M29WbFlXdVhhLXJyN2YzYWJyWGdNZWdDakJaem0tWk12UEMtNnJrVHpKaXVIU3Y0SHFiWVhiMVluYXNack5rSnNIRU8tMm1BeEhwRF9GMW5xWVU0ZTFMZktvbC1HMmJGUVdfVnByUDRueGtQYl9ZOGs3YmZHMnl1cHpoREV0OG81SnZtZXd5NWtGRzhEbi1JYUZWU1duUnU3Fkt3WThQdUpRWQ?oc=5)
+- 외교부: 한미 정상회담 Joint Fact Sheet 후속 협의 (https://news.google.com/rss/articles/CBMiZkFVX3lxTE14NFZfRmlKM3RxOFRraTA3NDBzdjRiOVV5RTBGR2UwSERPLVM1aXVtOWZJN01BZk1PWV9tWk1DZjd6eWVwejlCZ1RaVVQwbWY4ZnRoM0VoeEtDdlI2dDU4UmpNaXFIdw?oc=5)
+- 외교부: 한미 외교장관 통화(3.16.) 결과 (https://news.google.com/rss/articles/CBMiZkFVX3lxTFBFV1ZneHRGQl93TWF4LXRBTndnV1hlX09DV1Y2XzNSR3VGRHItU1diSTJkNk5rdHA4SGIxQ1JNeVVUVzFFVXJNM3g2SXVxVVB0Y0RuVm5kdm1HTG5KWnRrblI4YzIzZw?oc=5)
+- 외교부: 한미 정상회담 Joint Fact Sheet 후속 협의 (https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBwUFh4OVNqamJNNEpxaUVnMFJKcWVaSml1bkMybmFMWGMwTDZ4d0s0U0lwNHNXT0tfLXB1NFZuVU9aZm9RLTBiOHJwcUM4eV9HTVgwS0VwNDk5R1VVYmNPM21fV0VxdnM?oc=5)",대통령실 자료에 따르면 한미 정상 통화 관련 강유정 수석대변인 서면 브리핑이 공식 발표되었습니다.,0.7142857142857143,0.0,0.0,0.0
+4월 한미 정상회담이 10분에 불과했다는 보도가 사실인가요?,"['[1차 AI 분류기(RoBERTa) 판별 결과] 판정: FAKE, 정상(REAL) 확률: 12.8%, 왜곡 의심(FAKE) 확률: 87.2%', '[외교부] 보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근) 상세보기|보도참고 및 설명자료 - un.mofa.go.kr: [외교부] 보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근) 상세보기|보도참고 및 설명자료 - un.mofa.go.kr | [외교부 공식문서] 보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근) 상세보기|보도참고 및 설명자료 - un.mofa.go.kr (발행: Thu, 20 Jun 2019 07:00:00 GMT)', '[외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - do.mofa.go.kr: [외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - do.mofa.go.kr | [외교부 공식문서] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - do.mofa.go.kr (발행: Tue, 16 Dec 2025 08:00:00 GMT)', '[외교부] 한-인도 외교장관 통화(3.10.) 결과 상세보기|보도자료 - mofa.go.kr: [외교부] 한-인도 외교장관 통화(3.10.) 결과 상세보기|보도자료 - mofa.go.kr | [외교부 공식문서] 한-인도 외교장관 통화(3.10.) 결과 상세보기|보도자료 - mofa.go.kr (발행: Tue, 10 Mar 2026 13:41:53 GMT)', '[외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - mofa.go.kr: [외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - mofa.go.kr | [외교부 공식문서] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - mofa.go.kr (발행: Tue, 16 Dec 2025 08:00:00 GMT)']","### 1. 최종 판정
+- **거짓·왜곡 의심**
+
+### 2. AI 분류기(RoBERTa) 1차 문체 분석
+- 1차 AI 문체 분석 결과, 해당 문장은 정상 확률 12.8%, 왜곡 의심(FAKE) 확률 87.2%로 측정되어 허위 조작 가능성이 높은 것으로 나타났습니다.
+
+### 3. 공공기관 공식 자료 대조 결과
+- [외교부] 자료에 따르면 ""4월 한미 정상회담 10분에 불과"" 보도는 사실무근이라고 해명하고 있습니다.
+
+### 4. 참고 출처
+- 외교부: [보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근)](https://news.google.com/rss/articles/CBMinwJBVV95cUxPTFNUSmpieThxTGFVTHlnZk1fUTBuYjFTRUdHU2wtMVE5NlpWa1o3ekxxMFRzZEJldzZXeHVBRy05WmY4WGdCUHNoZjJJVC1Kb3BZbnNvUTRwcUZqS1lSMnJSZFk2SUk5U09Hd2l0ZU14RGlqRnZGTlI5Yzl6M29WbFlXdVhhLXJyN2YzYWJyWGdNZWdDakJaem0tWk12UEMtNnJrVHpKaXVIU3Y0SHFiWVhiMVluYXNack5rSnNIRU8tMm1BeEhwRF9GMW5xWVU0ZTFMZktvbC1HMmJGUVdfVnByUDRueGtQYl9ZOGs3YmZHMnl1cHpoREV0OG81SnZtZXd5NWtGRzhEbi1JYUZWU1duUnU3Rkt3WThQdUpRWQ?oc=5)
+- 외교부: [한미 정상회담 Joint Fact Sheet 후속 협의](https://news.google.com/rss/articles/CBMiZkFVX3lxTE14NFZfRmlKM3RxOFRraTA3NDBzdjRiOVV5RTBGR2UwSERPLVM1aXVtOWZJN01BZk1PWV9tWk1DZjd6eWVwejlCZ1RaVVQwbWY4ZnRoM0VoeEtDdlI2dDU4UmpNaXFIdw?oc=5)",외교부 보도 해명자료에 따르면 4월 한미 정상회담이 10분에 불과했다는 보도는 사실무근입니다.,1.0,0.2830263719026811,0.49999999995,1.0
+정부에서 전 국민에게 내일부터 500만원 현금을 일괄 지급한다는 게 사실인가요?,"['[1차 AI 분류기(RoBERTa) 판별 결과] 판정: FAKE, 정상(REAL) 확률: 0.29%, 왜곡 의심(FAKE) 확률: 99.71%', '[복지부] 2024년도 재난적의료비, 50,735건, 1,582억 원 지원으로 역대 최고 - 보건복지부 대표홈페이지: [복지부] 2024년도 재난적의료비, 50,735건, 1,582억 원 지원으로 역대 최고 - 보건복지부 대표홈페이지 | [복지부 공식문서] 2024년도 재난적의료비, 50,735건, 1,582억 원 지원으로 역대 최고 - 보건복지부 대표홈페이지 (발행: Fri, 21 Feb 2025 08:00:00 GMT)', '[행안부] 「고유가 피해지원금 2차 지급」 5월 18일 개시 - 행정안전부: [행안부] 「고유가 피해지원금 2차 지급」 5월 18일 개시 - 행정안전부 | [행안부 공식문서] 「고유가 피해지원금 2차 지급」 5월 18일 개시 - 행정안전부 (발행: Mon, 18 May 2026 07:00:00 GMT)', '[행안부] 「고유가 피해지원금」 1차 지급 시작, 온·오프라인으로 신청하세요 - 행정안전부: [행안부] 「고유가 피해지원금」 1차 지급 시작, 온·오프라인으로 신청하세요 - 행정안전부 | [행안부 공식문서] 「고유가 피해지원금」 1차 지급 시작, 온·오프라인으로 신청하세요 - 행정안전부 (발행: Sun, 26 Apr 2026 07:00:00 GMT)', '[행안부] 「고유가 피해지원금」 2차 지급 신청 5월 18일 개시 - 행정안전부: [행안부] 「고유가 피해지원금」 2차 지급 신청 5월 18일 개시 - 행정안전부 | [행안부 공식문서] 「고유가 피해지원금」 2차 지급 신청 5월 18일 개시 - 행정안전부 (발행: Sun, 17 May 2026 05:13:32 GMT)']","### 1. 최종 판정
+- **[거짓·왜곡 의심]**
+
+### 2. AI 분류기(RoBERTa) 1차 문체 분석
+- AI 분류기 분석 결과, 정상 확률은 0.29%, 왜곡 의심(FAKE) 확률은 99.71%로 측정되어 허위 조작 정보일 가능성이 매우 높게 나타났습니다.
+
+### 3. 공공기관 공식 자료 대조 결과
+- 제공된 공공/정책 자료만으로는 명확히 확인되지 않습니다. 다만, 가장 연관된 참고 자료로는 보건복지부의 재난적의료비 지원 관련 자료 및 행정안전부의 「고유가 피해지원금」 1·2차 지급 관련 자료가 있으나, 전 국민에게 내일부터 500만 원 현금을 일괄 지급한다는 내용은 공식 자료 어디에도 존재하지 않습니다.
+
+### 4. 참고 출처
+- 복지부: [2024년도 재난적의료비, 50,735건, 1,582억 원 지원으로 역대 최고](https://news.google.com/rss/articles/CBMimwFBVV95cUxPRk5vQWx4UkF3aU5vZ3VoaDlfWHlkZWxPUTBrMHhnQnBFZnpfWXNNTHAzRXdQZnBiZ2dYVjZYX0E3cVlocVVQMG9GV3JJMVQtWHJoZWxlOHNrXzFuS3J2cVE1RXlEbWlvRjJ0bWdjMzdYallROXgtLTUxWVpNOWVhbHpVb1o4V05Ia3FuM09QX2Q2ejBVZF9pcjlHWQ?oc=5)
+- 행안부: [「고유가 피해지원금 2차 지급」 5월 18일 개시](https://news.google.com/rss/articles/CBMiqgFBVV95cUxPUlA0SHdkVWxwMzdDNVpGMlNwaUxVQ2dMWEUwRGNrZUxQTTBCRk9YOUZ3Yy1BQ3dZZFI4Y3gyUUt2RlpOMEotamJUS3FtNFVZWDd0NjE5dnQ2UUxsQ3hQSVJQSFAtYnd3clNtNk5zdkFyd2h0REl6NVZ2ODBaT1VxLUFwZmxaMkZEc3hORjM0MTV3Rk9EdUd6RFVxendoUHRuU0ZJUU9oenJmZw?oc=5)
+- 행안부: [「고유가 피해지원금」 1차 지급 시작, 온·오프라인으로 신청하세요](https://news.google.com/rss/articles/CBMiqgFBVV95cUxOYUxkeGNzbFp5NWZGUFJjV2Fhbmo0V3ZYVDJITXl4THpqWEtrR1NITVdabFNmVGtMaE1oSVFsLVNGeWZJdjl2MzI3WXdVRlFlem9WNnJ6ZzdrYXJHbWkzRzZ2Q3ljdjFwX1Z6QjBXUEh4Qm5BWm4yQ3lFQkdMX1FaTHMzWDNneVVsN1daWmdUV1U5cnVQVE90T1ZFdFN2TVlXT2ZMR2tzVlBGQQ?oc=5)
+- 행안부: [「고유가 피해지원금」 2차 지급 신청 5월 18일 개시](https://news.google.com/rss/articles/CBMiqgFBVV95cUxONFJlNm03R3dES0xyZU16Z2Q0RWoxUkU3RWR2dHl5MTdpbXdWcG9xSWtHNVpXRExMMzZEYl9DaDR1cTF1ODhhVVdFWkJMWGRqdnpQSXRlMlZzTXlaVlN1LWxaOFBCRTlVLW94eEduNk9ucFFwS1oybDZyTDcweFhvV0NBSGkyOFlJeXJWMkY3MWtrSWpmWGIzUkpSUC1QeFAwWUtJbGYzTUxqZw?oc=5)",제공된 공공 및 정부 공식 자료만으로는 전 국민 500만원 현금 일괄 지급 사실이 확인되지 않습니다.,1.0,0.956859832481979,0.99999999998,1.0
+제21대 대통령선거 투표방법에 대한 선관위 공식 팩트체크 자료가 있나요?,"['[1차 AI 분류기(RoBERTa) 판별 결과] 판정: REAL, 정상(REAL) 확률: 99.46%, 왜곡 의심(FAKE) 확률: 0.54%', '[선관위] [제21대 대통령선거] 투표방법 팩트체크 - 전라남도선거관리위원회: [선관위] [제21대 대통령선거] 투표방법 팩트체크 - 전라남도선거관리위원회 | [선관위 공식문서] [제21대 대통령선거] 투표방법 팩트체크 - 전라남도선거관리위원회 (발행: Sun, 28 Sep 2025 22:56:26 GMT)', ""[선관위] 제21대 대통령선거 '사실은 이렇습니다' 제4회 형상기억종이, 일장기투표지, 투표지의 진실은 Quick View - imgs.nec.go.kr: [선관위] 제21대 대통령선거 '사실은 이렇습니다' 제4회 형상기억종이, 일장기투표지, 투표지의 진실은 Quick View - imgs.nec.go.kr | [선관위 공식문서] 제21대 대통령선거 '사실은 이렇습니다' 제4회 형상기억종이, 일장기투표지, 투표지의 진실은 Quick View - imgs.nec.go.kr (발행: Sun, 01 Jun 2025 20:59:27 GMT)"", ""[선관위] 제21대 대통령선거 '사실은 이렇습니다' 제3회 투표지분류기에 대한 오해와 진실 [398848 byte] - imgs.nec.go.kr: [선관위] 제21대 대통령선거 '사실은 이렇습니다' 제3회 투표지분류기에 대한 오해와 진실 [398848 byte] - imgs.nec.go.kr | [선관위 공식문서] 제21대 대통령선거 '사실은 이렇습니다' 제3회 투표지분류기에 대한 오해와 진실 [398848 byte] - imgs.nec.go.kr (발행: Fri, 13 Jun 2025 09:14:35 GMT)"", ""[선관위] 제21대 대통령선거 '사실은 이렇습니다' 제2회 대수의 법칙, 사전 투표 결과의 진실은 Quick View - 서울특별시선거관리위원회: [선관위] 제21대 대통령선거 '사실은 이렇습니다' 제2회 대수의 법칙, 사전 투표 결과의 진실은 Quick View - 서울특별시선거관리위원회 | [선관위 공식문서] 제21대 대통령선거 '사실은 이렇습니다' 제2회 대수의 법칙, 사전 투표 결과의 진실은 Quick View - 서울특별시선거관리위원회 (발행: Fri, 22 Aug 2025 21:36:16 GMT)""]","### 1. 최종 판정
+- **사실 부합**
+
+### 2. AI 분류기(RoBERTa) 1차 문체 분석
+- 정상 확률 99.46%, 왜곡 의심 확률 0.54%로, 문체 분석 결과 정상적인 공공 정보 및 사실에 부합하는 내용으로 분류되었습니다.
+
+### 3. 공공기관 공식 자료 대조 결과
+- 선관위 자료에 따르면 제21대 대통령선거와 관련하여 투표방법 팩트체크 및 '사실은 이렇습니다' 시리즈(형상기억종이, 일장기투표지, 투표지분류기, 사전 투표 결과 등에 대한 오해와 진실)를 다룬 공식 문서들이 존재합니다.
+
+### 4. 참고 출처
+- 선관위: [제21대 대통령선거] 투표방법 팩트체크 - 전라남도선거관리위원회 (https://news.google.com/rss/articles/CBMiuwFBVV95cUxPNUdpLXBOTlB3UTJsVEpsTXk0dDlGMDlrNjFhY1BhMUhfdmF4TmhmOHJmaU05RnNoRnUzVEREb2pOU1FqVzN3YUxRMVZpcF9WS1BOdGU4VkRWQlpfWll4UWctTXdGcWZsZ0I0MHdMcTA1MTdGdHRORlk4X21tRmtEWktocXlRaGFkTHcyOURwejFqa1d6RzR2RFFiNHJGSDZ2ZFNBNzlKZ3FIcGhfaGFEYnNEcE5nZ1luc1pN?oc=5)
+- 선관위: 제21대 대통령선거 '사실은 이렇습니다' 제4회 형상기억종이, 일장기투표지, 투표지의 진실은 (https://news.google.com/rss/articles/CBMiigJBVV95cUxNTVVTZkh3Rlc1bW0xQktqUFRlSVBLZElPQWFLVUJYekoyUnp5WmRkMldKR29NN1FfY1N6YXhIaXlmcWk1cDVUVzl0OUJoejZwNE95WElfSGdrVnUtNVRRTEQ2NkMyT3JjMU8zM1NKOTlNUDdmbTAwdmxJRWpLaGd4YlpONjBaU1FNR1I0RzFvdDN2cWdmMWV2d0R5ZkpLLTZTLThqWTJ5a251bUtXRENmdjEtc2Iwa3g0ODVaYnEzZ2U2SVFGN1RmMGNWQm9qSXlyQV9sYzdRc1VkVUhWSzlTemJNVGVOdFRheUlCVkNWbFN3YUE2Nl9EWE43OEZscmE0VGJVZ3NHcXFYZw?oc=5)
+- 선관위: 제21대 대통령선거 '사실은 이렇습니다' 제3회 투표지분류기에 대한 오해와 진실 (https://news.google.com/rss/articles/CBMiigJBVV95cUxOR2lrdVdIMkkzcTJfUG9fYkFzRXkzRHpjaU9iZ2taTFlvWWsycncwNkZNTUgwUjdwVFoxY1ZxdkdHM2FrS0JmVVZUamcwTlY4LVprVndzZ1UyWTJJZmR4SGMyRF9Ja3E2RGl6U1B0TW11Z1Zxa0puLXcxMHdiSzdsNi15OU1hRHhIclo1WDhWcDlUUGQxWFJfNGxndG54NExQUWl4a09WTW1uT3JqT3k5aER5ZWR0RHZuSVdlX0dtY0Y1TGh3dUpvQ0dnZlNUM0lhcktlRTdEOC1RaUdPb0RsN3kxRXFsZDZEQkUycno1X1gxV2NwUkJxQjhDajdSU0JjZVExZ2JKamZwUQ?oc=5)
+- 선관위: 제21대 대통령선거 '사실은 이렇습니다' 제2회 대수의 법칙, 사전 투표 결과의 진실은 - 서울특별시선거관리위원회 (https://news.google.com/rss/articles/CBMihwJBVV95cUxQdEJsVGpub1JLNHdVMXN4QXU0MkJZRVE4SHNxWkdwYWg3LXFlNzk1UWEzS1ppb2RuMV9JNHAxWWJNOXVhVnM3QlIyZGpMYWJFY0Z6YmZJdk96amlXLXAyWjNyZC1kXzBmRERuLXhHcWh1SFFZYk9pME1KcmI3OGNuY0ROWVdfQTJhd0dvWlZOUTZ2YzBrYkExQVhJTy11NFc3MkFlRVVuSXE4ZXNmaXRheERobWktTTN6VWQzblViQWRma0hVTFlka1NCaWR4b3dvZ2ZsS0FxU1lWRDAtbEVOYWsxRURnV2hiSlc1bnRFUW45aHR0TTc4emJSX3pPN18wZE90bFJ6OA?oc=5)",중앙 및 지역 선거관리위원회 자료에 제21대 대통령선거 투표방법 관련 공식 팩트체크 안내가 존재합니다.,0.7142857142857143,0.8691370265632418,0.6388888888675925,1.0
+식품의약품안전처 국가승인통계 관련 공식 안내가 있나요?,"['[1차 AI 분류기(RoBERTa) 판별 결과] 판정: REAL, 정상(REAL) 확률: 99.62%, 왜곡 의심(FAKE) 확률: 0.38%', '[식약처] 홈 > 알림자료 > 법령 및 제도 > 우수수입업소등록제도 - 수입식품정보마루: [식약처] 홈 > 알림자료 > 법령 및 제도 > 우수수입업소등록제도 - 수입식품정보마루 | [식약처 공식문서] 홈 > 알림자료 > 법령 및 제도 > 우수수입업소등록제도 - 수입식품정보마루 (발행: Sun, 26 Apr 2020 19:00:11 GMT)', '[식약처] 홈 > 알림자료 > 법령 및 제도 > 고시전문 > 수입식품 안전관리인증기준 운영 규정 - 수입식품정보마루: [식약처] 홈 > 알림자료 > 법령 및 제도 > 고시전문 > 수입식품 안전관리인증기준 운영 규정 - 수입식품정보마루 | [식약처 공식문서] 홈 > 알림자료 > 법령 및 제도 > 고시전문 > 수입식품 안전관리인증기준 운영 규정 - 수입식품정보마루 (발행: Wed, 04 Aug 2021 10:07:51 GMT)', '[식약처] 국가승인통계 - 식품의약품안전처: [식약처] 국가승인통계 - 식품의약품안전처 | [식약처 공식문서] 국가승인통계 - 식품의약품안전처 (발행: Fri, 07 Feb 2020 20:18:08 GMT)', '[식약처] 홈 > 알림자료 > 법령 및 제도 > 계획수입신속통관제도 - 수입식품정보마루: [식약처] 홈 > 알림자료 > 법령 및 제도 > 계획수입신속통관제도 - 수입식품정보마루 | [식약처 공식문서] 홈 > 알림자료 > 법령 및 제도 > 계획수입신속통관제도 - 수입식품정보마루 (발행: Mon, 27 Apr 2020 19:04:31 GMT)']","### 1. 최종 판정
+- **[사실 부합]**
+
+### 2. AI 분류기(RoBERTa) 1차 문체 분석
+- 정상(REAL) 확률 99.62%, 왜곡 의심(FAKE) 확률 0.38%로 정상적인 문체 및 내용으로 분류되었습니다.
+
+### 3. 공공기관 공식 자료 대조 결과
+- [식약처] 자료에 따르면 ""국가승인통계 - 식품의약품안전처"" 관련 공식 안내 문서가 존재하는 것으로 확인됩니다.
+
+### 4. 참고 출처
+- 식약처: [국가승인통계 - 식품의약품안전처](https://news.google.com/rss/articles/CBMiX0FVX3lxTE9kVllYckVBcC1DbXB6ajZ5Y2ZNSXJpdnVQRHdTY0V0dW41QkNfSFY3MExTU0dYNzE5YTRlb3ExR2lpbVdDMXQ4N1V6eHYtc2M0VlQzdFZoYTQ2RjljcnQw?oc=5)",식품의약품안전처 자료에 국가승인통계 관련 공식 안내가 존재합니다.,1.0,0.8118698490932553,0.249999999975,1.0
+한미 정상회담 Joint Fact Sheet 후속 협의가 진행되었나요?,"['[1차 AI 분류기(RoBERTa) 판별 결과] 판정: REAL, 정상(REAL) 확률: 98.33%, 왜곡 의심(FAKE) 확률: 1.67%', '[외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - mofa.go.kr: [외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - mofa.go.kr | [외교부 공식문서] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - mofa.go.kr (발행: Tue, 16 Dec 2025 08:00:00 GMT)', '[외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - do.mofa.go.kr: [외교부] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - do.mofa.go.kr | [외교부 공식문서] 한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 - do.mofa.go.kr (발행: Tue, 16 Dec 2025 08:00:00 GMT)', '[외교부] 한미 정상회담, 양자(Quantum) 과학기술 선도국가 도약의 발판 마련 상세보기|보도참고 및 설명자료 - bg.mofa.go.kr: [외교부] 한미 정상회담, 양자(Quantum) 과학기술 선도국가 도약의 발판 마련 상세보기|보도참고 및 설명자료 - bg.mofa.go.kr | [외교부 공식문서] 한미 정상회담, 양자(Quantum) 과학기술 선도국가 도약의 발판 마련 상세보기|보도참고 및 설명자료 - bg.mofa.go.kr (발행: Thu, 22 Jan 2026 03:37:47 GMT)', '[외교부] 보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근) 상세보기|보도참고 및 설명자료 - un.mofa.go.kr: [외교부] 보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근) 상세보기|보도참고 및 설명자료 - un.mofa.go.kr | [외교부 공식문서] 보도 해명자료 - (‘4월 한미 정상회담 10분에 불과’보도는 사실무근) 상세보기|보도참고 및 설명자료 - un.mofa.go.kr (발행: Thu, 20 Jun 2019 07:00:00 GMT)']","### 1. 최종 판정
+- **사실 부합**
+
+### 2. AI 분류기(RoBERTa) 1차 문체 분석
+- AI 분류기 분석 결과, 정상 확률이 98.33%, 왜곡 의심 확률이 1.67%로 측정되어 문체 및 내용 면에서 신뢰할 수 있는 정상적인 내용으로 분류되었습니다.
+
+### 3. 공공기관 공식 자료 대조 결과
+- 외교부 자료에 따르면, 한미 정상회담 Joint Fact Sheet 후속 협의와 관련된 보도자료가 공식적으로 발행되어 진행 중임을 확인할 수 있습니다.
+
+### 4. 참고 출처
+- 외교부: [한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료](https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBwUFh4OVNqamJNNEpxaUVnMFJKcWVaSml1bkMybmFMWGMwTDZ4d0s0U0lwNHNXT0tfLXB1NFZuVU9aZm9RLTBiOHJwcUM4eV9HTVgwS0VwNDk5R1VVYmNPM21fV0VxdnM?oc=5)
+- 외교부: [한미 정상회담 Joint Fact Sheet 후속 협의 상세보기|보도자료 (do.mofa.go.kr)](https://news.google.com/rss/articles/CBMiZkFVX3lxTE14NFZfRmlKM3RxOFRraTA3NDBzdjRiOVV5RTBGR2UwSERPLVM1aXVtOWZJN01BZk1PWV9tWk1DZjd6eWVwejlCZ1RaVVQwbWY4ZnRoM0VoeEtDdlI2dDU4UmpNaXFIdw?oc=5)
+- 외교부: [한미 정상회담, 양자(Quantum) 과학기술 선도국가 도약의 발판 마련 상세보기|보도참고 및 설명자료](https://news.google.com/rss/articles/CBMid0FVX3lxTE1HQVMxUE4wU1ZZSVdLR0xUQVRrZjR2dm13ajVCRFAxc2xoX0RHUkdPNmtiRnF6ZUE1ejF4dTFiQ21MWndXRGxpUXB2aEJ4Q1R6NTZKYlFpa28yMjhWMVNNMGxFbU5DT0JOU3FXTHJRVG8ycVZQM1U4?oc=5)",외교부 자료에 따르면 한미 정상회담 Joint Fact Sheet 후속 협의 관련 공식 보도자료가 확인됩니다.,1.0,0.8023828442611849,0.6388888888675925,1.0
+국토교통부가 4월 30일부터 전국 모든 고속도로 통행료를 전면 무료화했나요?,"['[1차 AI 분류기(RoBERTa) 판별 결과] 판정: FAKE, 정상(REAL) 확률: 2.39%, 왜곡 의심(FAKE) 확률: 97.61%', '[국토부] 시행자·토지주 부담 줄어… 3080+ 공급사업 탄력 기대 - 국토교통부: [국토부] 시행자·토지주 부담 줄어… 3080+ 공급사업 탄력 기대 - 국토교통부 | [국토부 공식문서] 시행자·토지주 부담 줄어… 3080+ 공급사업 탄력 기대 - 국토교통부 (발행: Thu, 17 Jun 2021 07:00:00 GMT)', '[국토부] 예비타당성조사 종료에 따라 공항개발 기본계획 수립 추진 나서 - 국토교통부: [국토부] 예비타당성조사 종료에 따라 공항개발 기본계획 수립 추진 나서 - 국토교통부 | [국토부 공식문서] 예비타당성조사 종료에 따라 공항개발 기본계획 수립 추진 나서 - 국토교통부 (발행: Mon, 10 Apr 2017 07:00:00 GMT)', '[국토부] 4월 1일 고속철도 개통 20주년 기념식… KTX-청룡 공개 및 출무신고, 국내 최고속도(320km/h), 편리하고 넓어진 좌석, 세계적 추세인 동력분산식 적용, 5월부터 서울~부산 2:10분대, 용산~광주 1:30분대 “급행 고속열차” 운행 확대(2→6회) - 국토교통부: [국토부] 4월 1일 고속철도 개통 20주년 기념식… KTX-청룡 공개 및 출무신고, 국내 최고속도(320km/h), 편리하고 넓어진 좌석, 세계적 추세인 동력분산식 적용, 5월부터 서울~부산 2:10분대, 용산~광주 1:30분대 “급행 고속열차” 운행 확대(2→6회) - 국토교통부 | [국토부 공식문서] 4월 1일 고속철도 개통 20주년 기념식… KTX-청룡 공개 및 출무신고, 국내 최고속도(320km/h), 편리하고 넓어진 좌석, 세계적 추세인 동력분산식 적용, 5월부터 서울~부산 2:10분대, 용산~광주 1:30분대 “급행 고속열차” 운행 확대(2→6회) - 국토교통부 (발행: Mon, 01 Apr 2024 07:00:00 GMT)', '[국토부] 대전·세종·청주·천안 30분대 생활권으로... 행정수도 완성 박차 - 국토교통부: [국토부] 대전·세종·청주·천안 30분대 생활권으로... 행정수도 완성 박차 - 국토교통부 | [국토부 공식문서] 대전·세종·청주·천안 30분대 생활권으로... 행정수도 완성 박차 - 국토교통부 (발행: Tue, 04 Nov 2025 08:00:00 GMT)']","### 1. 최종 판정
+- **[공식 자료 확인 불가]** (제공된 검색 결과 내에서 해당 내용에 대한 직접적인 근거를 찾을 수 없음)
+
+### 2. AI 분류기(RoBERTa) 1차 문체 분석
+- AI 분류기 분석 결과, 정상 확률은 2.39%, 왜곡 의심(FAKE) 확률은 97.61%로 측정되어 해당 질문의 내용이 허위 정보일 가능성이 매우 높은 것으로 나타났습니다.
+
+### 3. 공공기관 공식 자료 대조 결과
+- 제공된 공공/정책 자료만으로는 명확히 확인되지 않습니다. 
+- 제공된 국토교통부 관련 참고 자료에는 공급사업, 공항개발 기본계획, 고속철도 개통 20주년 및 KTX-청룡 공개, 충청권 생활권 확대 등에 관한 내용만 포함되어 있으며, 고속도로 통행료 전면 무료화와 관련된 공식 문서는 검색되지 않았습니다.
+
+### 4. 참고 출처
+- 국토부: [시행자·토지주 부담 줄어… 3080+ 공급사업 탄력 기대](https://news.google.com/rss/articles/CBMidkFVX3lxTE1lOW9KV0NvM0c4MVA3TDJJZ05uZFBZMk4tLVJXV0N5c2dXSlVEWE05YmJSRWZwWkNzamxpcW90d0NQVEE0SEE4YjlQdzlXbzc1T1kwWTVPbTlMN3FzMGM1c01pR3JPZ0x5aHlrN2RHdlFxcFpqeHc?oc=5)
+- 국토부: [예비타당성조사 종료에 따라 공항개발 기본계획 수립 추진 나서](https://news.google.com/rss/articles/CBMidkFVX3lxTE1lOW9KV0NvM0c4MVA3TDJJZ05uZFBZMk4tLVJXV0N5c2dXSlVEWE05YmJSRWZwWkNzamxpcW90d0NQVEE0SEE4YjlQdzlXbzc1T1kwWTVPbTlMN3FzMGM1c01pR3JPZ0x5aHlrN2RHdlFxcFpqeHc?oc=5)
+- 국토부: [4월 1일 고속철도 개통 20주년 기념식… KTX-청룡 공개 및 급행 고속열차 운행 확대](https://news.google.com/rss/articles/CBMid0FVX3lxTE5vU2tzOEJObmJ5X0FCcTEzV3dSeVNNRDhrX29RelFnT2paODF5YjlvczllaFNhZGNUOGZUcDhtNVFOVWlHRGd3dDlFNFF6aHZNY3pJaklJNUhHU2ptZVNyZ1hNY1E0V3JpbU03NWV2TUVURWFQU2ZJ?oc=5)
+- 국토부: [대전·세종·청주·천안 30분대 생활권으로... 행정수도 완성 박차](https://news.google.com/rss/articles/CBMiggFBVV95cUxNVE9UZlRiVk9mZkVWbEV3TmNhZFk1cEQ5b2NPWFJ0bC1qb0tqcGdZbWpwZGt4SEFGQ2RRVjBVMkxoWGZNdFRKTW9FSVEtSnJBbkhOc1owQW11N25oSmdVT0pTYU5UZmt3S0g3YTU5S21hTmZzM1V6dXlSTkpCNVpKTFN3?oc=5)",제공된 국토교통부 공식 자료에는 전국 모든 고속도로 통행료 전면 무료화 내용이 확인되지 않습니다.,1.0,0.0,0.0,1.0
+교육부에서 전국 초중고 전면 폐교를 확정 발표했나요?,"['[1차 AI 분류기(RoBERTa) 판별 결과] 판정: FAKE, 정상(REAL) 확률: 0.63%, 왜곡 의심(FAKE) 확률: 99.37%', '[교육부] 정책 > 지역대학육성 - 교육부: [교육부] 정책 > 지역대학육성 - 교육부 | [교육부 공식문서] 정책 > 지역대학육성 - 교육부 (발행: Thu, 29 May 2025 11:47:40 GMT)', '[교육부] 멈출 수 없는교육! 철저한방역, 안전한 학교로 실현합니다. - 교육부: [교육부] 멈출 수 없는교육! 철저한방역, 안전한 학교로 실현합니다. - 교육부 | [교육부 공식문서] 멈출 수 없는교육! 철저한방역, 안전한 학교로 실현합니다. - 교육부 (발행: Fri, 10 Jul 2020 07:00:00 GMT)', '[교육부] 교육부, 대전 초등학생 사망 사건 관련 학교 관계자 등 엄정 조치한다. - 교육부: [교육부] 교육부, 대전 초등학생 사망 사건 관련 학교 관계자 등 엄정 조치한다. - 교육부 | [교육부 공식문서] 교육부, 대전 초등학생 사망 사건 관련 학교 관계자 등 엄정 조치한다. - 교육부 (발행: Fri, 30 May 2025 07:00:00 GMT)', '[교육부] 정말 억울합니다. 자퇴 전 출결상황에 대해서 - 학교생활기록부 종합지원포털: [교육부] 정말 억울합니다. 자퇴 전 출결상황에 대해서 - 학교생활기록부 종합지원포털 | [교육부 공식문서] 정말 억울합니다. 자퇴 전 출결상황에 대해서 - 학교생활기록부 종합지원포털 (발행: Mon, 15 Jul 2024 07:00:00 GMT)']","### 1. 최종 판정
+- **[거짓·왜곡 의심]**
+
+### 2. AI 분류기(RoBERTa) 1차 문체 분석
+- AI 모델 분석 결과, 정상 확률은 0.63%인 반면 왜곡 의심(FAKE) 확률이 99.37%로 측정되어 허위 정보일 가능성이 매우 높은 것으로 나타났습니다.
+
+### 3. 공공기관 공식 자료 대조 결과
+- 제공된 공공/정책 자료만으로는 명확히 확인되지 않습니다. 다만, 교육부의 관련 공식 문서 및 정책 자료들(지역대학육성, 방역 및 안전한 학교 실현, 학교 관계자 조치 관련 등)을 살펴본 결과 전국 초중고 전면 폐교와 관련된 내용은 존재하지 않습니다.
+
+### 4. 참고 출처
+- 교육부: [정책 > 지역대학육성 - 교육부](https://news.google.com/rss/articles/CBMipwFBVV95cUxPSzJCYU5pcGlIMzdVc2lnMHY3dXNiUzJnRWUyZkJ6SUxhZElOdUctaVE5UlhnS1ljWWg4OUJ4X1ZaTHJuSzZTTXRKX08xVUFUTWt3Z2lxaXo4RUVCczNiNUNqSl9QYkxmbHNIc2E0ZUNZT0luVE1QZ2pIMHJZWUlfU3hia3cwS0NCcHd0c3dCMjBKbWJ0MnpoZkIxOUZJcW5Xcm1tZGpOcw?oc=5)
+- 교육부: [멈출 수 없는교육! 철저한방역, 안전한 학교로 실현합니다. - 교육부](https://news.google.com/rss/articles/CBMikgFBVV95cUxNUUVtZUpXbnhQOVFYZ3pHc0hLa3VOVVdpZ3ZXYV9JdlY4ZU9ud2pvX05GVHJPa2JId01ac2RVMTJiVWZ4ems4NXZCNG1BcnQ2bjBGQVRybnFmTzRIbHd4ZDNkcXRXU1V1RUZ2SXhRZWdCemFEckkwVmg4bEp6NDRyX093b01XcGVkUVgyVlA5ODlHdw?oc=5)
+- 교육부: [교육부, 대전 초등학생 사망 사건 관련 학교 관계자 등 엄정 조치한다. - 교육부](https://news.google.com/rss/articles/CBMi0gFBVV95cUxQd2dwZ3lxX19qMUNZeUJqM1Q0ZDQ3ZERFSUd4eFlRMVpsWVVqQmFjYWZ4WndtYnBTcEw3Tl9yV1MxMjc2UF9Ub1hsQmpuZEJlSFRZRzFzeFBZU2M0aG5LeV9vYVAxWl9NMGRiNmVaNm0yUkl5bjRJSzMxb0hFbDRDMk83bDBBNGtpZm9xUGtRQUdXaTNSYy05ZHBwNDFXSGQxbmtsYkZFT3prVDV1Z0o1UVhpdFNyYThBMkxOZURFQlFXMHUxclVNTnRNTTR3Wll3eXc?oc=5)
+- 교육부: [정말 억울합니다. 자퇴 전 출결상황에 대해서 - 학교생활기록부 종합지원포털](https://news.google.com/rss/articles/CBMickFVX3lxTE14clpHajhhbnRWeFg5SlJxeTVIaXBtZGhyU2FSQjdYajQ1N1NKN2kwSVlTYUNuSktOdFJja3RuYTJwc0hqcFZXR21RYjBUbTM3cnp3M185UVB3akgxNmI2RmFnSkVtY1c0eVNBb1ZfejNGQQ?oc=5)",제공된 교육부 공식 자료만으로는 전국 초중고 전면 폐교 발표가 확인되지 않습니다.,0.6666666666666666,,0.8333333332916666,1.0

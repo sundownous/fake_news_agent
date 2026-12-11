@@ -1,0 +1,40 @@
+﻿services:
+  fastapi:
+    build: .
+    container_name: fakenews-fastapi
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+    restart: unless-stopped
+
+  streamlit:
+    build: .
+    container_name: fakenews-streamlit
+    command: streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - FACTCHECK_API_URL=http://fastapi:8000
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+    depends_on:
+      - fastapi
+    restart: unless-stopped
+
+  mlflow:
+    build: .
+    container_name: fakenews-mlflow
+    command: mlflow ui --host 0.0.0.0 --port 5000 --backend-store-uri file:///app/mlruns
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/app/mlruns
+    restart: unless-stopped
