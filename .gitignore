@@ -7,3 +7,7 @@ models/
 data/chroma_db/
 mlruns/
 .DS_Store
+
+data/fts_index.db*
+data/sync_history.jsonl
+data/kb_stats.json

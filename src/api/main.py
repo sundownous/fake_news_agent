@@ -1,13 +1,19 @@
+import json
+from pathlib import Path
 from typing import Any, Dict, List, Optional
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from src.agent.factcheck_agent import run_factcheck_agent
+from src.retrieval.fts_store import DEFAULT_FTS_DB, SQLiteFTSStore
+
+STATS_JSON_PATH = Path("data/kb_stats.json")
 
 app = FastAPI(
-    title="공공 데이터 기반 가짜뉴스 팩트체크 API",
-    description="입력 정규화, 중립 발화 라우터, KLUE-RoBERTa 분류기, ChromaDB RAG를 결합한 팩트체크 REST API",
-    version="2.0.0-phase1",
+    title="공공·공신력 사료 기반 가짜뉴스 팩트체크 API",
+    description="입력 정규화, 중립 발화 라우터, KLUE-RoBERTa, Hybrid Search(ChromaDB+FTS5) 및 Tier 0~3 신뢰도 등급제 팩트체크 REST API",
+    version="2.0.0-phase2",
 )
 
 
@@ -26,6 +32,14 @@ class SourceItem(BaseModel):
     topic: str
     content: str
     url: str
+    source_tier: int = 1
+    trust_weight: float = 1.0
+    category: str = "general"
+    published_at: str = ""
+    primary_sources: List[str] = []
+    is_unverified_sns: bool = False
+    matched_by: str = ""
+    hybrid_score: float = 0.0
 
 
 class FactCheckResponse(BaseModel):
@@ -35,6 +49,7 @@ class FactCheckResponse(BaseModel):
     factual_claim: str = ""
     subjective_part: str = ""
     time_scope: str = "general"
+    search_metrics: Optional[Dict[str, Any]] = None
     answer: str
     classifier: Optional[ClassifierResult] = None
     sources: List[SourceItem] = []
@@ -44,10 +59,31 @@ class FactCheckResponse(BaseModel):
 def health_check() -> Dict[str, Any]:
     return {
         "status": "ok",
-        "version": "2.0.0-phase1",
+        "version": "2.0.0-phase2",
         "service": "fake-news-factcheck-api",
         "classifier_model": "models/roberta_fakenews",
         "vector_db": "data/chroma_db",
+        "fts_db": str(DEFAULT_FTS_DB),
+    }
+
+
+@app.get("/kb/stats")
+def kb_stats() -> Dict[str, Any]:
+    try:
+        if DEFAULT_FTS_DB.exists():
+            return SQLiteFTSStore(DEFAULT_FTS_DB).get_stats()
+    except Exception:
+        pass
+    if STATS_JSON_PATH.exists():
+        try:
+            return json.loads(STATS_JSON_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {
+        "total": 0,
+        "tiers": {"tier_0": 0, "tier_1": 0, "tier_2": 0, "tier_3": 0},
+        "categories": {},
+        "last_updated": "",
     }
 
 
@@ -64,7 +100,25 @@ def factcheck_endpoint(req: FactCheckRequest) -> FactCheckResponse:
 
     cls_raw = result.get("classifier")
     cls_obj = ClassifierResult(**cls_raw) if cls_raw else None
-    src_objs = [SourceItem(**s) for s in (result.get("sources") or [])]
+
+    src_objs: List[SourceItem] = []
+    for s in result.get("sources") or []:
+        src_objs.append(
+            SourceItem(
+                source=s.get("source", "미상"),
+                topic=s.get("topic", ""),
+                content=s.get("content", ""),
+                url=s.get("url", ""),
+                source_tier=int(s.get("source_tier", 1)),
+                trust_weight=float(s.get("trust_weight", 1.0)),
+                category=str(s.get("category", "general")),
+                published_at=str(s.get("published_at", "")),
+                primary_sources=list(s.get("primary_sources") or []),
+                is_unverified_sns=bool(s.get("is_unverified_sns", False)),
+                matched_by=str(s.get("matched_by", "")),
+                hybrid_score=float(s.get("hybrid_score", 0.0)),
+            )
+        )
 
     return FactCheckResponse(
         question=query,
@@ -73,6 +127,7 @@ def factcheck_endpoint(req: FactCheckRequest) -> FactCheckResponse:
         factual_claim=result.get("factual_claim", ""),
         subjective_part=result.get("subjective_part", ""),
         time_scope=result.get("time_scope", "general"),
+        search_metrics=result.get("search_metrics"),
         answer=result.get("answer", ""),
         classifier=cls_obj,
         sources=src_objs,
