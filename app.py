@@ -8,19 +8,32 @@ from src.retrieval.fts_store import DEFAULT_FTS_DB, SQLiteFTSStore
 API_BASE_URL = os.getenv("FACTCHECK_API_URL", "http://127.0.0.1:8000")
 
 st.set_page_config(
-    page_title="공공·공신력 사료 기반 팩트체크 AI v2",
+    page_title="공공·공신력 사료 기반 팩트체크 AI v2.1",
     page_icon="🛡️",
     layout="wide",
 )
 
-st.title("🛡️ 중립형 공신력 팩트체크 AI 에이전트 (v2.0)")
-st.caption("말투 정규화 · 중립 발화 라우터 · KLUE-RoBERTa · Hybrid Search(ChromaDB+FTS5) · Tier 0~3 신뢰도 등급제")
+st.title("🛡️ 중립형 공신력 팩트체크 AI 에이전트 (v2.1 · LangGraph)")
+st.caption(
+    "말투 정규화 · 중립 라우터 · KLUE-RoBERTa · Hybrid Search(ChromaDB+FTS5) · "
+    "Cross-Encoder Reranker · 실시간 웹 검색 Fallback · 환각 자가 검증"
+)
 
 TIER_BADGES = {
     0: "🏛️ Tier 0 영구 사료·법령",
     1: "🏢 Tier 1 정부·공공 공식",
     2: "📰 Tier 2 주요 언론·팩트체크",
     3: "⚠️ [SNS발 미검증 정보]",
+}
+
+NODE_LABELS = {
+    "router": "🧭 중립 발화 라우터",
+    "retrieve_and_rerank": "🔎 Hybrid 검색 + Cross-Encoder Rerank",
+    "grade_evidence": "⚖️ 근거 충분성 심사(Grader)",
+    "rewrite_query": "✏️ 검색 쿼리 자가 재작성",
+    "web_fallback": "🌐 실시간 웹 검색 보강(Fallback)",
+    "generate_report": "📝 팩트체크 리포트 생성",
+    "check_hallucination": "🛡️ 환각·URL Grounding 검증",
 }
 
 
@@ -53,7 +66,7 @@ def query_factcheck(question: str) -> dict:
         r = requests.post(
             f"{API_BASE_URL}/factcheck",
             json={"question": question},
-            timeout=60,
+            timeout=90,
         )
         r.raise_for_status()
         data = r.json()
@@ -69,6 +82,9 @@ def render_meta_and_sources(msg: dict) -> None:
     route_type = msg.get("route_type")
     norm_q = msg.get("normalized_query")
     metrics = msg.get("search_metrics")
+    used_web = msg.get("used_web_fallback")
+    hallucination_ok = msg.get("hallucination_passed")
+    trace = msg.get("agent_trace") or []
 
     meta_parts = []
     if route_type:
@@ -76,10 +92,15 @@ def render_meta_and_sources(msg: dict) -> None:
     if norm_q:
         meta_parts.append(f"정규화: `{norm_q}`")
     if metrics and "total_ms" in metrics:
+        rerank_ms = metrics.get("rerank_ms", 0)
         meta_parts.append(
-            f"Hybrid 검색: `{metrics['total_ms']}ms` "
-            f"(Dense {metrics.get('dense_ms', 0)}ms / BM25 {metrics.get('sparse_ms', 0)}ms)"
+            f"검색: `Hybrid {metrics['total_ms']}ms` · `Rerank {rerank_ms}ms`"
         )
+    if used_web is not None and route_type and route_type != "ABUSE_OR_OPINION":
+        meta_parts.append("🌐 실시간 웹 보강" if used_web else "📚 로컬 KB 충족")
+    if hallucination_ok is not None and route_type and route_type != "ABUSE_OR_OPINION":
+        meta_parts.append("✅ 환각 검증 통과" if hallucination_ok else "⚠️ 환각 주의")
+
     if meta_parts:
         st.caption(" · ".join(meta_parts))
 
@@ -92,17 +113,43 @@ def render_meta_and_sources(msg: dict) -> None:
 
     st.markdown(msg["content"])
 
+    if trace:
+        with st.expander(f"🧠 LangGraph 자가 교정 추론 경로 ({len(trace)}단계)"):
+            for idx, step in enumerate(trace, 1):
+                node = step.get("node", "step")
+                label = NODE_LABELS.get(node, node)
+                elapsed = step.get("elapsed_ms")
+                elapsed_str = f" (`{elapsed}ms`)" if elapsed is not None else ""
+                details = []
+                if "query" in step:
+                    details.append(f"쿼리: `{step['query']}`")
+                if "to_query" in step:
+                    details.append(f"`{step.get('from_query', '')}` → `{step['to_query']}`")
+                if "grade" in step:
+                    details.append(f"판정: **{step['grade']}** ({step.get('reason', '')})")
+                if "provider" in step:
+                    details.append(f"엔진: `{step['provider']}` ({step.get('web_returned', 0)}건)")
+                if "top_rerank_prob" in step:
+                    details.append(f"최고 관련도: `{step['top_rerank_prob']}`")
+                if "passed" in step:
+                    status = "통과(PASS)" if step["passed"] else "재생성(FAIL)"
+                    details.append(f"결과: **{status}** — {step.get('feedback', '')}")
+                detail_str = " | ".join(details) if details else ""
+                st.markdown(f"**{idx}. {label}**{elapsed_str}  \n{detail_str}")
+
     sources = msg.get("sources") or []
     if sources:
-        with st.expander(f"검색된 공신력 근거 ({len(sources)}건)"):
+        with st.expander(f"📚 검색된 공신력 근거 ({len(sources)}건)"):
             for i, s in enumerate(sources, 1):
                 tier = int(s.get("source_tier", 1))
                 badge = TIER_BADGES.get(tier, f"Tier {tier}")
                 pub = s.get("published_at") or "시점 미기재"
                 matched = s.get("matched_by") or "-"
+                r_prob = s.get("rerank_prob")
+                prob_str = f" · `Rerank {r_prob:.3f}`" if isinstance(r_prob, (int, float)) else ""
                 st.markdown(
                     f"**[{i}] {badge} | [{s.get('source', '미상')}] {s.get('topic', '')}** "
-                    f"`{pub}` · `{matched}`"
+                    f"`{pub}` · `{matched}`{prob_str}"
                 )
                 if s.get("is_unverified_sns"):
                     st.warning("⚠️ [SNS발 미검증 정보] 사실 판정의 근거가 아닌 루머 확산 맥락 참고용입니다.")
@@ -118,7 +165,7 @@ api_online = check_api_alive()
 kb_stats = fetch_kb_stats(api_online)
 
 with st.sidebar:
-    st.header("시스템 아키텍처 (v2.0)")
+    st.header("시스템 아키텍처 (v2.1 · Phase 3)")
     if api_online:
         st.success(f"백엔드 API 연결됨 ({API_BASE_URL})")
     else:
@@ -136,18 +183,19 @@ with st.sidebar:
         - **Tier 2 (주요 언론·팩트체크):** `{tiers.get('tier_2', 0):,}`건
         - **Tier 3 (SNS 미검증·TTL):** `{tiers.get('tier_3', 0):,}`건
         - **최근 동기화:** `{last_upd}`
-        - **검색 엔진:** ChromaDB + SQLite FTS5 (BM25)
+        - **검색 + 재정렬:** ChromaDB + FTS5 + Cross-Encoder
+        - **에이전트:** LangGraph 자가 교정 + 실시간 웹 Fallback
         - **1차 판별기:** `klue/roberta-base`
         """
     )
 
     st.divider()
-    st.subheader("시연용 예시 질문 (중립·다분야)")
+    st.subheader("시연용 예시 질문 (중립·다분야·최신)")
     sample_questions = [
         "독도는 한국땅이다",
         "예금자보호한도가 1억원으로 올랐다 진짜야?",
+        "내년도 최저임금이 시간당 1만 700원으로 올랐다는 게 사실인가요?",
         "백신 맞으면 자폐증에 걸린다는 게 사실인가요?",
-        "정부에서 전 국민에게 내일부터 500만원 현금을 일괄 지급한다는 게 사실인가요?",
         "[인물 A]는 무능한 바보다",
     ]
     for idx, q in enumerate(sample_questions):
@@ -158,12 +206,18 @@ if "messages" not in st.session_state:
     st.session_state["messages"] = [
         {
             "role": "assistant",
-            "content": "안녕하세요! 사실 여부가 궁금한 뉴스 제목, 역사·법령·과학 주장 등을 입력해 주세요. 공신력 사료(Tier 0)와 정부·언론 하이브리드 DB를 교차 검증해 드립니다.",
+            "content": (
+                "안녕하세요! 사실 여부가 궁금한 뉴스 제목, 역사·법령·과학 주장, 최신 정책 이슈를 입력해 주세요. "
+                "로컬 공신력 DB(Tier 0~3)와 Cross-Encoder Reranker, 실시간 웹 검색 Fallback, 환각 검증 루프로 교차 검증해 드립니다."
+            ),
             "classifier": None,
             "sources": [],
             "route_type": None,
             "normalized_query": None,
             "search_metrics": None,
+            "used_web_fallback": None,
+            "hallucination_passed": None,
+            "agent_trace": [],
         }
     ]
 
@@ -184,7 +238,7 @@ if user_prompt:
         st.markdown(user_prompt)
 
     with st.chat_message("assistant"):
-        with st.spinner("정규화 · 중립 라우팅 · Hybrid 검색(ChromaDB+FTS5) 수행 중..."):
+        with st.spinner("정규화 · 중립 라우팅 · LangGraph 자가 교정 검증(Hybrid + Rerank + Web + 환각검사) 수행 중..."):
             result = query_factcheck(user_prompt)
 
         assistant_msg = {
@@ -195,6 +249,9 @@ if user_prompt:
             "route_type": result.get("route_type"),
             "normalized_query": result.get("normalized_query"),
             "search_metrics": result.get("search_metrics"),
+            "used_web_fallback": result.get("used_web_fallback"),
+            "hallucination_passed": result.get("hallucination_passed"),
+            "agent_trace": result.get("agent_trace") or [],
         }
         render_meta_and_sources(assistant_msg)
 

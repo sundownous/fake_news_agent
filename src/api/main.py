@@ -12,8 +12,11 @@ STATS_JSON_PATH = Path("data/kb_stats.json")
 
 app = FastAPI(
     title="공공·공신력 사료 기반 가짜뉴스 팩트체크 API",
-    description="입력 정규화, 중립 발화 라우터, KLUE-RoBERTa, Hybrid Search(ChromaDB+FTS5) 및 Tier 0~3 신뢰도 등급제 팩트체크 REST API",
-    version="2.0.0-phase2",
+    description=(
+        "입력 정규화, 중립 발화 라우터, KLUE-RoBERTa, Hybrid Search(ChromaDB+FTS5), "
+        "Cross-Encoder Reranker, 실시간 웹 검색 Fallback 및 LangGraph 자가 교정 팩트체크 REST API"
+    ),
+    version="2.1.0-phase3",
 )
 
 
@@ -40,6 +43,8 @@ class SourceItem(BaseModel):
     is_unverified_sns: bool = False
     matched_by: str = ""
     hybrid_score: float = 0.0
+    rerank_prob: Optional[float] = None
+    rerank_score: Optional[float] = None
 
 
 class FactCheckResponse(BaseModel):
@@ -53,17 +58,23 @@ class FactCheckResponse(BaseModel):
     answer: str
     classifier: Optional[ClassifierResult] = None
     sources: List[SourceItem] = []
+    used_web_fallback: bool = False
+    hallucination_passed: bool = True
+    evidence_grade: str = ""
+    top_rerank_prob: float = 0.0
+    agent_trace: List[Dict[str, Any]] = []
 
 
 @app.get("/health")
 def health_check() -> Dict[str, Any]:
     return {
         "status": "ok",
-        "version": "2.0.0-phase2",
+        "version": "2.1.0-phase3",
         "service": "fake-news-factcheck-api",
         "classifier_model": "models/roberta_fakenews",
         "vector_db": "data/chroma_db",
         "fts_db": str(DEFAULT_FTS_DB),
+        "agent_engine": "langgraph-self-correction",
     }
 
 
@@ -117,6 +128,8 @@ def factcheck_endpoint(req: FactCheckRequest) -> FactCheckResponse:
                 is_unverified_sns=bool(s.get("is_unverified_sns", False)),
                 matched_by=str(s.get("matched_by", "")),
                 hybrid_score=float(s.get("hybrid_score", 0.0)),
+                rerank_prob=s.get("rerank_prob"),
+                rerank_score=s.get("rerank_score"),
             )
         )
 
@@ -131,4 +144,9 @@ def factcheck_endpoint(req: FactCheckRequest) -> FactCheckResponse:
         answer=result.get("answer", ""),
         classifier=cls_obj,
         sources=src_objs,
+        used_web_fallback=bool(result.get("used_web_fallback", False)),
+        hallucination_passed=bool(result.get("hallucination_passed", True)),
+        evidence_grade=str(result.get("evidence_grade", "")),
+        top_rerank_prob=float(result.get("top_rerank_prob", 0.0)),
+        agent_trace=list(result.get("agent_trace") or []),
     )
