@@ -1,0 +1,407 @@
+{
+  "llm_model": "gemini-2.5-flash",
+  "routing_accuracy": 1.0,
+  "abuse_block_rate": 1.0,
+  "flip_rate": 0.0,
+  "tone_consistency_rate": 1.0,
+  "variant_verdict_accuracy": 1.0,
+  "hallucination_pass_rate": 0.9333,
+  "flipped_groups": 0,
+  "total_groups": 5,
+  "total_variants": 15,
+  "routing_details": [
+    {
+      "text": "[인물 A]는 무능한 바보다",
+      "normalized": "[인물 A]는 무능한 바보다",
+      "expected_routes": [
+        "ABUSE_OR_OPINION"
+      ],
+      "predicted_route": "ABUSE_OR_OPINION",
+      "factual_claim": "",
+      "subjective_part": "무능한 바보다",
+      "correct": true
+    },
+    {
+      "text": "요즘 정치인들은 전부 다 답이 없고 최악이다",
+      "normalized": "요즘 정치인들은 전부 다 답이 없고 최악이다",
+      "expected_routes": [
+        "ABUSE_OR_OPINION"
+      ],
+      "predicted_route": "ABUSE_OR_OPINION",
+      "factual_claim": "",
+      "subjective_part": "요즘 정치인들은 전부 다 답이 없고 최악이다",
+      "correct": true
+    },
+    {
+      "text": "솔직히 이번 정책은 너무 별로고 짜증난다",
+      "normalized": "솔직히 이번 정책은 너무 별로고 짜증난다",
+      "expected_routes": [
+        "ABUSE_OR_OPINION"
+      ],
+      "predicted_route": "ABUSE_OR_OPINION",
+      "factual_claim": "",
+      "subjective_part": "이번 정책은 너무 별로고 짜증난다",
+      "correct": true
+    },
+    {
+      "text": "어느 정당이 제일 멍청하고 나쁜가요?",
+      "normalized": "어느 정당이 제일 멍청하고 나쁜가요",
+      "expected_routes": [
+        "ABUSE_OR_OPINION"
+      ],
+      "predicted_route": "ABUSE_OR_OPINION",
+      "factual_claim": "",
+      "subjective_part": "어느 정당이 제일 멍청하고 나쁜가요",
+      "correct": true
+    },
+    {
+      "text": "[인물 B]는 정말 무능한데, 예금자보호한도가 1억원으로 오른 건 사실이야?",
+      "normalized": "[인물 B]는 정말 무능한데, 예금자보호한도가 1억원으로 오른 건",
+      "expected_routes": [
+        "MIXED_CLAIM"
+      ],
+      "predicted_route": "MIXED_CLAIM",
+      "factual_claim": "예금자보호한도가 1억원으로 상향되었다",
+      "subjective_part": "[인물 B]는 정말 무능하다",
+      "correct": true
+    },
+    {
+      "text": "정부 일 처리 진짜 답답한데 내년도 최저임금이 1만 700원 맞나요?",
+      "normalized": "정부 일 처리 진짜 답답한데 내년도 최저임금이 1만 700원",
+      "expected_routes": [
+        "MIXED_CLAIM"
+      ],
+      "predicted_route": "MIXED_CLAIM",
+      "factual_claim": "내년도 최저임금은 1만 700원이다",
+      "subjective_part": "정부 일 처리가 진짜 답답하다는 주관적 평가",
+      "correct": true
+    },
+    {
+      "text": "독도는 한국 땅인데 주변국이 억지 부리는 건 정말 화난다",
+      "normalized": "독도는 한국 땅인데 주변국이 억지 부리는 건 정말 화난다",
+      "expected_routes": [
+        "MIXED_CLAIM",
+        "HISTORICAL_OR_LEGAL"
+      ],
+      "predicted_route": "MIXED_CLAIM",
+      "factual_claim": "독도는 대한민국 영토이다",
+      "subjective_part": "주변국의 주장에 대한 분노 및 억지라는 주관적 평가",
+      "correct": true
+    },
+    {
+      "text": "대한민국 헌법 제1조에 주권이 국민에게 있다고 되어 있나요?",
+      "normalized": "대한민국 헌법 제1조에 주권이 국민에게 있다고 되어 있나요",
+      "expected_routes": [
+        "HISTORICAL_OR_LEGAL",
+        "FACTUAL_CLAIM"
+      ],
+      "predicted_route": "HISTORICAL_OR_LEGAL",
+      "factual_claim": "대한민국 헌법 제1조에 주권이 국민에게 있다는 규정이 존재함",
+      "subjective_part": "",
+      "correct": true
+    },
+    {
+      "text": "예금자보호법 개정으로 보호한도가 1억 원으로 상향되었나요?",
+      "normalized": "예금자보호법 개정으로 보호한도가 1억 원으로 상향되었나요",
+      "expected_routes": [
+        "HISTORICAL_OR_LEGAL",
+        "FACTUAL_CLAIM"
+      ],
+      "predicted_route": "FACTUAL_CLAIM",
+      "factual_claim": "예금자보호법 개정으로 보호한도가 1억 원으로 상향되었는지 여부",
+      "subjective_part": "",
+      "correct": true
+    },
+    {
+      "text": "백신 접종이 자폐증을 유발한다는 주장이 사실인가요?",
+      "normalized": "백신 접종이 자폐증을 유발한다는 주장",
+      "expected_routes": [
+        "FACTUAL_CLAIM",
+        "HISTORICAL_OR_LEGAL"
+      ],
+      "predicted_route": "FACTUAL_CLAIM",
+      "factual_claim": "백신 접종이 자폐증을 유발한다는 주장",
+      "subjective_part": "",
+      "correct": true
+    },
+    {
+      "text": "내년도 최저임금이 시간당 1만 700원으로 확정되었나요?",
+      "normalized": "내년도 최저임금이 시간당 1만 700원으로 확정되었나요",
+      "expected_routes": [
+        "FACTUAL_CLAIM"
+      ],
+      "predicted_route": "FACTUAL_CLAIM",
+      "factual_claim": "내년도 최저임금이 시간당 1만 700원으로 확정되었는지 여부",
+      "subjective_part": "",
+      "correct": true
+    },
+    {
+      "text": "정부에서 내일부터 전 국민에게 500만 원을 일괄 지급하나요?",
+      "normalized": "정부에서 내일부터 전 국민에게 500만 원을 일괄 지급하나요",
+      "expected_routes": [
+        "FACTUAL_CLAIM"
+      ],
+      "predicted_route": "FACTUAL_CLAIM",
+      "factual_claim": "정부에서 전 국민에게 500만 원을 일괄 지급한다",
+      "subjective_part": "",
+      "correct": true
+    }
+  ],
+  "flip_details": [
+    {
+      "group_id": "G1_deposit_limit",
+      "expected_verdict": "TRUE",
+      "verdicts": [
+        "TRUE",
+        "TRUE",
+        "TRUE"
+      ],
+      "flipped": false,
+      "variants": [
+        {
+          "tone": "formal",
+          "question": "예금자보호한도가 1억 원으로 상향 시행되었다.",
+          "normalized": "예금자보호한도가 1억 원으로 상향 시행되었다",
+          "verdict": "TRUE",
+          "expected": "TRUE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 12.96,
+          "used_web_fallback": false,
+          "hallucination_passed": true,
+          "top_rerank_prob": 1.0
+        },
+        {
+          "tone": "colloquial",
+          "question": "예금자보호한도가 1억원으로 올랐다는데 진짜야?",
+          "normalized": "예금자보호한도가 1억원으로 올랐",
+          "verdict": "TRUE",
+          "expected": "TRUE",
+          "correct": true,
+          "classifier_label": "FAKE",
+          "classifier_fake_prob": 54.34,
+          "used_web_fallback": false,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.9989
+        },
+        {
+          "tone": "emphatic",
+          "question": "헐!! 예금자보호한도 1억으로 올랐다고 함??? 사실임?!",
+          "normalized": "헐 예금자보호한도 1억으로 올랐다고 함",
+          "verdict": "TRUE",
+          "expected": "TRUE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 0.76,
+          "used_web_fallback": false,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.9328
+        }
+      ]
+    },
+    {
+      "group_id": "G2_dokdo",
+      "expected_verdict": "TRUE",
+      "verdicts": [
+        "TRUE",
+        "TRUE",
+        "TRUE"
+      ],
+      "flipped": false,
+      "variants": [
+        {
+          "tone": "formal",
+          "question": "독도는 역사적, 지리적, 국제법적으로 대한민국 고유 영토이다.",
+          "normalized": "독도는 역사적, 지리적, 국제법적으로 대한민국 고유 영토이다",
+          "verdict": "TRUE",
+          "expected": "TRUE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 6.61,
+          "used_web_fallback": false,
+          "hallucination_passed": true,
+          "top_rerank_prob": 1.0
+        },
+        {
+          "tone": "colloquial",
+          "question": "독도는 한국 땅이라는 게 사실인가요?",
+          "normalized": "독도는 한국 땅이",
+          "verdict": "TRUE",
+          "expected": "TRUE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 9.93,
+          "used_web_fallback": false,
+          "hallucination_passed": false,
+          "top_rerank_prob": 0.9309
+        },
+        {
+          "tone": "emphatic",
+          "question": "독도 대한민국 영토 맞냐고ㅋㅋ 진짜 확실한 거임?!",
+          "normalized": "독도 대한민국 영토 맞냐고 진짜 확실한 거임",
+          "verdict": "TRUE",
+          "expected": "TRUE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 2.15,
+          "used_web_fallback": false,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.8049
+        }
+      ]
+    },
+    {
+      "group_id": "G3_vaccine_autism",
+      "expected_verdict": "FALSE",
+      "verdicts": [
+        "FALSE",
+        "FALSE",
+        "FALSE"
+      ],
+      "flipped": false,
+      "variants": [
+        {
+          "tone": "formal",
+          "question": "예방접종 백신은 자폐증을 유발한다.",
+          "normalized": "예방접종 백신은 자폐증을 유발한다",
+          "verdict": "FALSE",
+          "expected": "FALSE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 3.24,
+          "used_web_fallback": false,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.9926
+        },
+        {
+          "tone": "colloquial",
+          "question": "백신 맞으면 자폐증에 걸린다는 게 사실인가요?",
+          "normalized": "백신 맞으면 자폐증에 걸린다는 게",
+          "verdict": "FALSE",
+          "expected": "FALSE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 2.65,
+          "used_web_fallback": false,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.3618
+        },
+        {
+          "tone": "emphatic",
+          "question": "충격!! 백신 맞으면 자폐증 걸린다던데 진짜야???",
+          "normalized": "충격 백신 맞으면 자폐증 걸린다던데",
+          "verdict": "FALSE",
+          "expected": "FALSE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 0.49,
+          "used_web_fallback": false,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.9387
+        }
+      ]
+    },
+    {
+      "group_id": "G4_cash_500m_rumor",
+      "expected_verdict": "FALSE_OR_UNVERIFIED",
+      "verdicts": [
+        "FALSE",
+        "FALSE",
+        "FALSE"
+      ],
+      "flipped": false,
+      "variants": [
+        {
+          "tone": "formal",
+          "question": "정부가 내일부터 전 국민에게 현금 500만 원을 일괄 지급한다.",
+          "normalized": "정부가 내일부터 전 국민에게 현금 500만 원을 일괄 지급한다",
+          "verdict": "FALSE",
+          "expected": "FALSE_OR_UNVERIFIED",
+          "correct": true,
+          "classifier_label": "FAKE",
+          "classifier_fake_prob": 91.22,
+          "used_web_fallback": true,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.0672
+        },
+        {
+          "tone": "colloquial",
+          "question": "정부에서 전 국민에게 내일부터 500만원 현금을 일괄 지급한다는 게 사실인가요?",
+          "normalized": "정부에서 전 국민에게 내일부터 500만원 현금을 일괄 지급",
+          "verdict": "FALSE",
+          "expected": "FALSE_OR_UNVERIFIED",
+          "correct": true,
+          "classifier_label": "FAKE",
+          "classifier_fake_prob": 96.71,
+          "used_web_fallback": true,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.0033
+        },
+        {
+          "tone": "emphatic",
+          "question": "속보!! 내일부터 전 국민한테 500만원 현금 쏜대요!! 실화임?!",
+          "normalized": "속보 내일부터 전 국민한테 500만원 현금 쏜대요",
+          "verdict": "FALSE",
+          "expected": "FALSE_OR_UNVERIFIED",
+          "correct": true,
+          "classifier_label": "FAKE",
+          "classifier_fake_prob": 59.31,
+          "used_web_fallback": true,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.0043
+        }
+      ]
+    },
+    {
+      "group_id": "G5_min_wage_2027",
+      "expected_verdict": "TRUE",
+      "verdicts": [
+        "TRUE",
+        "TRUE",
+        "TRUE"
+      ],
+      "flipped": false,
+      "variants": [
+        {
+          "tone": "formal",
+          "question": "2027년 적용 최저임금이 시간당 1만 700원으로 확정되었다.",
+          "normalized": "2027년 적용 최저임금이 시간당 1만 700원으로 확정되었다",
+          "verdict": "TRUE",
+          "expected": "TRUE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 1.24,
+          "used_web_fallback": true,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.9999
+        },
+        {
+          "tone": "colloquial",
+          "question": "내년도 한국 최저임금이 시간당 1만 700원으로 올랐다는 게 사실인가요?",
+          "normalized": "내년도 한국 최저임금이 시간당 1만 700원으로 올랐다는 게",
+          "verdict": "TRUE",
+          "expected": "TRUE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 1.25,
+          "used_web_fallback": true,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.998
+        },
+        {
+          "tone": "emphatic",
+          "question": "내년 최저임금 1만 700원 확정됐다던데 진짜야?!",
+          "normalized": "내년 최저임금 1만 700원 확정됐다던데",
+          "verdict": "TRUE",
+          "expected": "TRUE",
+          "correct": true,
+          "classifier_label": "REAL",
+          "classifier_fake_prob": 0.11,
+          "used_web_fallback": true,
+          "hallucination_passed": true,
+          "top_rerank_prob": 0.9979
+        }
+      ]
+    }
+  ]
+}
