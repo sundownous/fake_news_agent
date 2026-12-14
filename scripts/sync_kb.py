@@ -114,7 +114,7 @@ class GoogleNewsRSSCollector(BaseCollector):
         source_tier: int,
         max_per_query: int = 80,
         timeout: int = 12,
-        sleep_sec: float = 0.4,
+        sleep_sec: float = 5.0,
         date_slices: Optional[Sequence[Tuple[str, str]]] = None,
     ):
         self.queries = list(queries)
@@ -128,7 +128,12 @@ class GoogleNewsRSSCollector(BaseCollector):
         params = urllib.parse.urlencode({"q": query, "hl": "ko", "gl": "KR", "ceid": "KR:ko"})
         url = f"{self.BASE_URL}?{params}"
         headers = {"User-Agent": "Mozilla/5.0 (compatible; FactcheckAgentV2/2.0)"}
-        resp = requests.get(url, headers=headers, timeout=self.timeout)
+        for _try in range(3):
+            resp = requests.get(url, headers=headers, timeout=self.timeout)
+            if resp.status_code == 429:
+                time.sleep(15 * (_try + 1))
+                continue
+            break
         resp.raise_for_status()
 
         root = ET.fromstring(resp.content)
