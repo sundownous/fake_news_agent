@@ -1,0 +1,39 @@
+name: CI - Factcheck Agent Quality Gate
+
+on:
+  push:
+    branches: ["main", "v2-dev"]
+  pull_request:
+    branches: ["main", "v2-dev"]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install CPU PyTorch & project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir -r requirements.txt
+          pip install --no-cache-dir pytest httpx
+
+      - name: Syntax check (py_compile)
+        run: |
+          python -m py_compile app.py
+          python -c "import pathlib, py_compile; [py_compile.compile(str(p), doraise=True) for p in pathlib.Path('src').rglob('*.py')]"
+          python -c "import pathlib, py_compile; [py_compile.compile(str(p), doraise=True) for p in pathlib.Path('mlops').rglob('*.py')]"
+
+      - name: Run unit & integration tests (pytest)
+        env:
+          PYTHONPATH: "."
+        run: |
+          pytest
