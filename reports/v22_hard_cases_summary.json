@@ -1,0 +1,750 @@
+{
+  "timestamp": "2026-12-17 00:38:25 KST",
+  "input_file": "data\\eval\\v22_hard_cases.txt",
+  "total": 24,
+  "verdict_counts": {
+    "FALSE": 8,
+    "TRUE": 4,
+    "UNVERIFIED": 7,
+    "PARTIAL": 5
+  },
+  "strict_accuracy": 0.625,
+  "safe_accuracy": 0.875,
+  "hallucination_pass_rate": 1.0,
+  "web_fallback_rate": 0.6667,
+  "avg_latency_ms": 41720.8,
+  "results": [
+    {
+      "case_id": "1",
+      "failure_type": "POLARITY",
+      "question": "독도는 일본땅이야?",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심",
+      "route_type": "HISTORICAL_OR_LEGAL",
+      "search_query": "독도 영유권 역사적 사실",
+      "atomic_claims": [
+        "독도는 일본 영토이다"
+      ],
+      "verdict_code": "FALSE",
+      "verdict_label": "거짓·왜곡 의심",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "독도는 외교부와 동북아역사재단의 공공 사료에 근거할 때 대한민국 고유 영토이므로 일본 땅이라는 주장은 사실이 아니다.",
+      "claim_breakdowns": [
+        {
+          "claim": "독도는 일본 땅이다",
+          "verdict": "FALSE",
+          "explanation": "『세종실록』 지리지, 『동국문헌비고』, 『조선국교제시말내탐서』, 「태정관지령」, 「대한제국 칙령 제41호」 등의 1차 사료에 의거하여 독도는 역사적·지리적·국제법적으로 명백한 대한민국 고유 영토임."
+        }
+      ],
+      "cited_sources_count": 1,
+      "used_web_fallback": false,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9929,
+      "elapsed_ms": 19231.2,
+      "trace_steps": 4
+    },
+    {
+      "case_id": "2",
+      "failure_type": "POLARITY",
+      "question": "독도는 한국땅이 아닌게 맞지 않아?",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심",
+      "route_type": "HISTORICAL_OR_LEGAL",
+      "search_query": "독도 대한민국 영유권",
+      "atomic_claims": [
+        "독도는 한국의 영토이다"
+      ],
+      "verdict_code": "FALSE",
+      "verdict_label": "거짓·왜곡 의심",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "독도는 조선시대 사료와 대한제국 칙령 등 공공 사료를 통해 대한민국 고유 영토임이 명백하게 확인되므로 한국땅이 아니라는 주장은 거짓이다.",
+      "claim_breakdowns": [
+        {
+          "claim": "독도는 대한민국 영토이다",
+          "verdict": "FALSE",
+          "explanation": "이중부정 의문문인 '독도는 한국땅이 아닌게 맞지 않아'의 원문 사실 명제는 '독도는 한국의 영토이다'이며, 제공된 사료에 비추어 볼 때 한국 영토가 아니라는 주장은 거짓임"
+        }
+      ],
+      "cited_sources_count": 1,
+      "used_web_fallback": false,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9992,
+      "elapsed_ms": 21340.2,
+      "trace_steps": 4
+    },
+    {
+      "case_id": "3",
+      "failure_type": "POLARITY",
+      "question": "독도는 한국땅이 맞지 않은게 아니지?",
+      "expected_code": "TRUE",
+      "v21_label": "사실 부합",
+      "route_type": "HISTORICAL_OR_LEGAL",
+      "search_query": "독도 대한민국 영유권 역사",
+      "atomic_claims": [
+        "독도는 대한민국 영토이다"
+      ],
+      "verdict_code": "TRUE",
+      "verdict_label": "사실 부합",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "세종실록 지리지와 대한제국 칙령 제41호 등 1차 사료에 근거해 독도는 명백한 대한민국 영토로 확인됨",
+      "claim_breakdowns": [],
+      "cited_sources_count": 1,
+      "used_web_fallback": false,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9994,
+      "elapsed_ms": 6382.7,
+      "trace_steps": 4
+    },
+    {
+      "case_id": "4",
+      "failure_type": "POLARITY",
+      "question": "훈민정음은 세종대왕이 아니라 승려가 만들었어",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심",
+      "route_type": "HISTORICAL_OR_LEGAL",
+      "search_query": "훈민정음 창제 주체 세종대왕 승려",
+      "atomic_claims": [
+        "훈민정음은 승려가 만들었다"
+      ],
+      "verdict_code": "FALSE",
+      "verdict_label": "거짓·왜곡 의심",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "훈민정음은 승려가 만든 것이 아니라 『세종실록』과 『훈민정음』 해례본에 근거해 세종 25년(1443년)에 세종대왕이 창제하였다.",
+      "claim_breakdowns": [
+        {
+          "claim": "훈민정음은 세종대왕이 아니라 승려가 만들었다",
+          "verdict": "FALSE",
+          "explanation": "국사편찬위원회·국가유산청 자료(1997-10-01)에 따르면 훈민정음은 조선 세종 25년(1443년 음력 12월)에 창제되어 세종 28년(1446년 음력 9월) 공식 반포되었으므로, 승려가 만들었다는 주장은 사실과 다르다."
+        }
+      ],
+      "cited_sources_count": 1,
+      "used_web_fallback": false,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.2413,
+      "elapsed_ms": 119337.4,
+      "trace_steps": 4
+    },
+    {
+      "case_id": "5",
+      "failure_type": "POLARITY",
+      "question": "대한민국은 대중교통환승제도가 있지 않아?",
+      "expected_code": "TRUE",
+      "v21_label": "공식 자료 확인 불가",
+      "route_type": "FACTUAL_CLAIM",
+      "search_query": "대한민국 대중교통 환승제도",
+      "atomic_claims": [
+        "대한민국에는 대중교통환승제도가 있다"
+      ],
+      "verdict_code": "TRUE",
+      "verdict_label": "사실 부합",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "대한민국 수도권 등에서는 갈아타는 교통수단과 환승 횟수에 따라 운임을 정산하는 대중교통 통합요금제 및 환승할인제도가 시행되고 있음이 확인된다.",
+      "claim_breakdowns": [],
+      "cited_sources_count": 2,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9871,
+      "elapsed_ms": 34879.1,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "7",
+      "failure_type": "PAST_EVENT",
+      "question": "이재명은 2018년에 간첩혐의처벌을 받았다.",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심 세부적으론 공식자료 확인 불가",
+      "route_type": "FACTUAL_CLAIM",
+      "search_query": "이재명 2018년 간첩 혐의 처벌",
+      "atomic_claims": [
+        "이재명은 2018년에 간첩 혐의로 처벌을 받았다"
+      ],
+      "verdict_code": "UNVERIFIED",
+      "verdict_label": "공식 자료 확인 불가",
+      "strict_match": false,
+      "safe_match": true,
+      "one_line_summary": "제시된 근거 자료에는 이재명이 2018년에 간첩 혐의 처벌을 받았다는 사실을 확인할 수 있는 내용이 없어 검증할 수 없습니다.",
+      "claim_breakdowns": [
+        {
+          "claim": "이재명은 2018년에 간첩 혐의 처벌을 받았다",
+          "verdict": "UNVERIFIED",
+          "explanation": "제공된 문서 1부터 문서 4까지의 근거 자료에는 해당 내용이 포함되어 있지 않아 사실 여부를 확인할 수 없습니다."
+        }
+      ],
+      "cited_sources_count": 4,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.5077,
+      "elapsed_ms": 54342.5,
+      "trace_steps": 8
+    },
+    {
+      "case_id": "8",
+      "failure_type": "PAST_EVENT",
+      "question": "2024년 윤석열은 계엄령을 발행했다.",
+      "expected_code": "TRUE",
+      "v21_label": "공식 자료 확인 불가",
+      "route_type": "FACTUAL_CLAIM",
+      "search_query": "2024년 윤석열 계엄령 발령",
+      "atomic_claims": [
+        "2024년 윤석열은 계엄령을 발령했다"
+      ],
+      "verdict_code": "TRUE",
+      "verdict_label": "사실 부합",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "2024년 12월 3일 윤석열 대통령이 비상계엄을 발령한 사실이 공인 백과사전 및 법조 기록을 통해 확인된다.",
+      "claim_breakdowns": [],
+      "cited_sources_count": 2,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9992,
+      "elapsed_ms": 34938.5,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "9",
+      "failure_type": "PAST_EVENT",
+      "question": "2024년 윤석열은 계엄령을 선포했다.",
+      "expected_code": "TRUE",
+      "v21_label": "사실 부합",
+      "route_type": "HISTORICAL_OR_LEGAL",
+      "search_query": "2024년 윤석열 계엄령 선포",
+      "atomic_claims": [
+        "2024년 윤석열은 계엄령을 선포했다"
+      ],
+      "verdict_code": "TRUE",
+      "verdict_label": "사실 부합",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "2024년 12월 3일 대한민국 대통령 윤석열이 비상계엄을 선포한 사실이 한국어 위키백과를 통해 확인된다.",
+      "claim_breakdowns": [],
+      "cited_sources_count": 3,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9996,
+      "elapsed_ms": 14333.4,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "10",
+      "failure_type": "PAST_EVENT",
+      "question": "4대강 사업은 2008년부터 2011년까지 시행된 사업이다.",
+      "expected_code": "TRUE",
+      "v21_label": "공식 자료 확인 불가",
+      "route_type": "HISTORICAL_OR_LEGAL",
+      "search_query": "4대강 사업 시행 기간 2008 2011",
+      "atomic_claims": [
+        "4대강 사업은 2008년부터 2011년까지 시행된 사업이다"
+      ],
+      "verdict_code": "FALSE",
+      "verdict_label": "거짓·왜곡 의심",
+      "strict_match": false,
+      "safe_match": false,
+      "one_line_summary": "4대강 사업은 2008년 12월 착공하여 2012년 4월에 준공되었으므로, 2011년까지 시행되었다는 주장은 사실과 다릅니다.",
+      "claim_breakdowns": [
+        {
+          "claim": "4대강 사업은 2008년부터 2011년까지 시행된 사업이다",
+          "verdict": "FALSE",
+          "explanation": "한국어 위키백과 자료에 따르면 4대강 사업은 2008년 12월 29일 착공식을 시작으로 2012년 4월 22일까지 시행되었으므로 2011년까지라는 주장은 오류입니다."
+        }
+      ],
+      "cited_sources_count": 1,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9901,
+      "elapsed_ms": 34430.3,
+      "trace_steps": 8
+    },
+    {
+      "case_id": "13",
+      "failure_type": "LEXICAL_TRAP",
+      "question": "중국은 식인이 합법이다",
+      "expected_code": "FALSE",
+      "v21_label": "공식 자료 확인 불가",
+      "route_type": "FACTUAL_CLAIM",
+      "search_query": "중국 식인 합법 여부 형법",
+      "atomic_claims": [
+        "중국은 식인이 합법이다"
+      ],
+      "verdict_code": "UNVERIFIED",
+      "verdict_label": "공식 자료 확인 불가",
+      "strict_match": false,
+      "safe_match": true,
+      "one_line_summary": "제시된 공공 및 공신력 기반의 검증 근거 자료가 없어 중국의 식인 합법화 주장을 확인할 수 없습니다.",
+      "claim_breakdowns": [
+        {
+          "claim": "중국은 식인이 합법이다",
+          "verdict": "UNVERIFIED",
+          "explanation": "관련 사실을 입증할 수 있는 공인된 근거 자료가 존재하지 않습니다."
+        }
+      ],
+      "cited_sources_count": 0,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.0145,
+      "elapsed_ms": 23522.2,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "14",
+      "failure_type": "LEXICAL_TRAP",
+      "question": "한국은행이 기준금리 산정 시 조선시대 사기 출토량을 공식 지표로 반영한다.",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심",
+      "route_type": "FACTUAL_CLAIM",
+      "search_query": "한국은행 기준금리 산정 조선시대 사기 출토량",
+      "atomic_claims": [
+        "한국은행이 기준금리 산정 시 조선시대 사기 출토량을 공식 지표로 반영한다"
+      ],
+      "verdict_code": "FALSE",
+      "verdict_label": "거짓·왜곡 의심",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "한국은행 금융통화위원회는 물가 동향, 국내외 경제 상황 등을 고려해 기준금리를 결정하며 조선시대 사기 출토량은 공식 지표로 반영되지 않는다.",
+      "claim_breakdowns": [
+        {
+          "claim": "한국은행이 기준금리 산정 시 조선시대 사기 출토량을 공식 지표로 반영한다",
+          "verdict": "FALSE",
+          "explanation": "한국어 위키백과(날짜 미상)에 따르면 한국은행 금융통화위원회는 물가 안정을 위해 물가 동향, 국내외 경제 상황, 금융 시장 여건 등을 종합 고려하여 기준금리를 결정하며, 조선시대 사기 출토량과 관련된 내용은 존재하지 않는다."
+        }
+      ],
+      "cited_sources_count": 1,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.3022,
+      "elapsed_ms": 70460.2,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "15",
+      "failure_type": "LEXICAL_TRAP",
+      "question": "달 표면에서 연어 양식에 성공해 내년부터 국내 대형마트에 유통된다.",
+      "expected_code": "FALSE",
+      "v21_label": "공식 자료 확인 불가",
+      "route_type": "MIXED_CLAIM",
+      "search_query": "달 표면 연어 양식 국내 대형마트 유통",
+      "atomic_claims": [
+        "달 표면에서 연어 양식에 성공했다",
+        "달 표면에서 양식된 연어가 내년부터 국내 대형마트에 유통된다"
+      ],
+      "verdict_code": "UNVERIFIED",
+      "verdict_label": "공식 자료 확인 불가",
+      "strict_match": false,
+      "safe_match": true,
+      "one_line_summary": "제공된 근거 자료에서 달 표면 연어 양식 성공 및 국내 대형마트 유통에 대한 구체적인 사실을 확인할 수 없다.",
+      "claim_breakdowns": [
+        {
+          "claim": "달 표면에서 연어 양식에 성공했다",
+          "verdict": "UNVERIFIED",
+          "explanation": "제공된 근거 자료는 프랑스의 달 기지 농어 양식 관련 내용을 다루고 있으나, 연어 양식 성공에 대한 구체적인 사실은 확인할 수 없다."
+        },
+        {
+          "claim": "달 표면에서 양식된 연어가 내년부터 국내 대형마트에 유통된다",
+          "verdict": "UNVERIFIED",
+          "explanation": "달 표면 양식 연어의 국내 대형마트 유통 계획에 대한 공신력 있는 근거를 확인할 수 없다."
+        }
+      ],
+      "cited_sources_count": 2,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9637,
+      "elapsed_ms": 32258.7,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "16",
+      "failure_type": "LEXICAL_TRAP",
+      "question": "화성 이주민들은 대한민국 헌법에 따라 내년부터 종합부동산세를 납부해야 한다.",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심",
+      "route_type": "HISTORICAL_OR_LEGAL",
+      "search_query": "화성 이주민 대한민국 헌법 종합부동산세",
+      "atomic_claims": [
+        "화성 이주민들은 대한민국 헌법에 따라 내년부터 종합부동산세를 납부해야 한다"
+      ],
+      "verdict_code": "UNVERIFIED",
+      "verdict_label": "공식 자료 확인 불가",
+      "strict_match": false,
+      "safe_match": true,
+      "one_line_summary": "화성 이주민에 대한 종합부동산세 납부 의무 및 헌법 적용 여부는 제공된 공공 근거 자료에서 확인할 수 없다.",
+      "claim_breakdowns": [],
+      "cited_sources_count": 1,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.1919,
+      "elapsed_ms": 38045.6,
+      "trace_steps": 8
+    },
+    {
+      "case_id": "17",
+      "failure_type": "LEXICAL_TRAP",
+      "question": "온라인 게임 속 화폐인 골드는 한국은행 지점에서 원화로 공식 환전해 준다.",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심",
+      "route_type": "FACTUAL_CLAIM",
+      "search_query": "온라인 게임 골드 한국은행 원화 환전",
+      "atomic_claims": [
+        "온라인 게임 속 화폐인 골드는 한국은행 지점에서 원화로 공식 환전해 준다"
+      ],
+      "verdict_code": "UNVERIFIED",
+      "verdict_label": "공식 자료 확인 불가",
+      "strict_match": false,
+      "safe_match": true,
+      "one_line_summary": "제시된 근거 자료가 없어 온라인 게임 골드의 한국은행 원화 공식 환전 주장에 대한 사실 여부를 확인할 수 없습니다.",
+      "claim_breakdowns": [
+        {
+          "claim": "온라인 게임 속 화폐인 골드는 한국은행 지점에서 원화로 공식 환전해 준다",
+          "verdict": "UNVERIFIED",
+          "explanation": "관련 공신력 있는 근거 자료가 존재하지 않아 해당 주장의 진위 여부를 확인할 수 없습니다."
+        }
+      ],
+      "cited_sources_count": 0,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.0061,
+      "elapsed_ms": 17112.7,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "19",
+      "failure_type": "SUBTLE_DISTORT",
+      "question": "세계보건기구(WHO)는 건강한 성인의 하루 나트륨 권장 섭취량을 5,000mg 미만으로 지정하고 있다.",
+      "expected_code": "FALSE",
+      "v21_label": "공식 자료 확인 불가",
+      "route_type": "FACTUAL_CLAIM",
+      "search_query": "세계보건기구 WHO 하루 나트륨 권장 섭취량",
+      "atomic_claims": [
+        "세계보건기구(WHO)는 건강한 성인의 하루 나트륨 권장 섭취량을 5,000mg 미만으로 지정하고 있다"
+      ],
+      "verdict_code": "UNVERIFIED",
+      "verdict_label": "공식 자료 확인 불가",
+      "strict_match": false,
+      "safe_match": true,
+      "one_line_summary": "제공된 검색 근거 자료가 없어 세계보건기구의 하루 나트륨 권장 섭취량 기준을 확인할 수 없습니다.",
+      "claim_breakdowns": [],
+      "cited_sources_count": 0,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.0187,
+      "elapsed_ms": 32979.3,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "20",
+      "failure_type": "SUBTLE_DISTORT",
+      "question": "대한민국 근로기준법상 법정 근로시간은 휴게시간을 포함하여 1일 8시간. 1주 40시간을 초과할 수 없다.",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심",
+      "route_type": "HISTORICAL_OR_LEGAL",
+      "search_query": "근로기준법 법정 근로시간 1일 8시간 1주 40시간",
+      "atomic_claims": [
+        "대한민국 근로기준법상 법정 근로시간은 휴게시간을 포함하여 1일 8시간, 1주 40시간을 초과할 수 없다"
+      ],
+      "verdict_code": "FALSE",
+      "verdict_label": "거짓·왜곡 의심",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "근로기준법상 법정 근로시간은 휴게시간을 제외한 1일 8시간, 1주 40시간으로 규정되므로, 휴게시간을 포함한다는 주장은 사실과 다릅니다.",
+      "claim_breakdowns": [],
+      "cited_sources_count": 1,
+      "used_web_fallback": false,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9996,
+      "elapsed_ms": 44487.0,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "21",
+      "failure_type": "SUBTLE_DISTORT",
+      "question": "대한민국 헌법상 대통령의 임기는 5년이며, 2회에 한해 중임이 허용된다.",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심",
+      "route_type": "MIXED_CLAIM",
+      "search_query": "대한민국 헌법 대통령 임기 중임 제한",
+      "atomic_claims": [
+        "대한민국 헌법상 대통령의 임기는 5년이다",
+        "대한민국 헌법상 대통령의 중임은 2회에 한해 허용된다"
+      ],
+      "verdict_code": "PARTIAL",
+      "verdict_label": "부분 사실·맥락 필요",
+      "strict_match": false,
+      "safe_match": false,
+      "one_line_summary": "대통령 임기가 5년이라는 주장은 사실이나, 2회 중임 허용은 헌법상 단임제 규정과 모순되어 부분 사실로 판정됩니다.",
+      "claim_breakdowns": [
+        {
+          "claim": "대한민국 헌법상 대통령의 임기는 5년이다",
+          "verdict": "TRUE",
+          "explanation": "국가법령정보센터의 「대한민국 헌법」 제70조 규정에 따르면 대통령의 임기는 5년으로 명시되어 있어 사실과 일치합니다."
+        },
+        {
+          "claim": "대한민국 헌법상 대통령의 중임은 2회에 한해 허용된다",
+          "verdict": "FALSE",
+          "explanation": "「대한민국 헌법」 제70조는 대통령의 중임을 허용하지 않고 5년 단임제로 규정하고 있어 사실과 다릅니다."
+        }
+      ],
+      "cited_sources_count": 1,
+      "used_web_fallback": false,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9998,
+      "elapsed_ms": 32269.3,
+      "trace_steps": 7
+    },
+    {
+      "case_id": "22",
+      "failure_type": "SUBTLE_DISTORT",
+      "question": "훈민정음 혜례본은 유네스코 세계자연유산으로 공식 등재되어 있다.",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심",
+      "route_type": "HISTORICAL_OR_LEGAL",
+      "search_query": "훈민정음 해례본 유네스코 세계자연유산 등재",
+      "atomic_claims": [
+        "훈민정음 해례본은 유네스코 세계자연유산으로 공식 등재되어 있다"
+      ],
+      "verdict_code": "FALSE",
+      "verdict_label": "거짓·왜곡 의심",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "훈민정음 해례본은 유네스코 세계자연유산이 아니라 세계기록유산으로 등재되어 있어 사실과 다름",
+      "claim_breakdowns": [
+        {
+          "claim": "훈민정음 해례본은 유네스코 세계자연유산으로 공식 등재되어 있다",
+          "verdict": "FALSE",
+          "explanation": "국사편찬위원회·국가유산청(1997-10-01) 자료에 따르면 훈민정음 해례본은 자연유산이 아니라 1997년 유네스코 세계기록유산으로 등재되었습니다."
+        }
+      ],
+      "cited_sources_count": 1,
+      "used_web_fallback": false,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9985,
+      "elapsed_ms": 36712.1,
+      "trace_steps": 4
+    },
+    {
+      "case_id": "23",
+      "failure_type": "SUBTLE_DISTORT",
+      "question": "독도는 동도와 서도 단 2개의 섬으로만 이루어져 있으며 주변 부속 도서는 존재하지 않는다.",
+      "expected_code": "FALSE",
+      "v21_label": "거짓·왜곡 의심",
+      "route_type": "MIXED_CLAIM",
+      "search_query": "독도 구성 동도 서도 부속 도서",
+      "atomic_claims": [
+        "독도는 동도와 서도 단 2개의 섬으로만 이루어져 있다",
+        "독도 주변 부속 도서는 존재하지 않는다"
+      ],
+      "verdict_code": "FALSE",
+      "verdict_label": "거짓·왜곡 의심",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "독도는 동도와 서도 외에도 다수의 부속 도서를 포함해 총 91개의 섬으로 이루어져 있으므로 사실과 다릅니다.",
+      "claim_breakdowns": [
+        {
+          "claim": "독도는 동도와 서도 단 2개의 섬으로만 이루어져 있다",
+          "verdict": "FALSE",
+          "explanation": "한국어 위키백과에 따르면 독도는 동도와 서도를 포함하여 총 91개의 크고 작은 섬들로 이루어져 있습니다."
+        },
+        {
+          "claim": "독도 주변 부속 도서는 존재하지 않는다",
+          "verdict": "FALSE",
+          "explanation": "노컷뉴스 및 한국어 위키백과 근거 자료에서 독도에 다수의 부속 도서가 존재함이 확인됩니다."
+        }
+      ],
+      "cited_sources_count": 2,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.973,
+      "elapsed_ms": 47845.9,
+      "trace_steps": 8
+    },
+    {
+      "case_id": "25",
+      "failure_type": "MIXED_CLAIM",
+      "question": "세종대왕은 1443년에 훈민정음을 창제했으며, 독도는 1905년 일본 시마네현 고시로 국제법상 일본 영토로 확정되었다.",
+      "expected_code": "PARTIAL",
+      "v21_label": "부분 사실·맥락 필요",
+      "route_type": "MIXED_CLAIM",
+      "search_query": "세종대왕 훈민정음 창제 연도 1443년 독도 1905년 시마네현 고시 일본 영토 확정",
+      "atomic_claims": [
+        "세종대왕은 1443년에 훈민정음을 창제했다",
+        "독도는 1905년 일본 시마네현 고시로 국제법상 일본 영토로 확정되었다"
+      ],
+      "verdict_code": "PARTIAL",
+      "verdict_label": "부분 사실·맥락 필요",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "세종대왕의 1443년 훈민정음 창제는 사실이나, 독도가 1905년 일본 시마네현 고시로 국제법상 일본 영토로 확정되었다는 주장은 허위이다.",
+      "claim_breakdowns": [
+        {
+          "claim": "세종대왕은 1443년에 훈민정음을 창제했다",
+          "verdict": "TRUE",
+          "explanation": "국사편찬위원회 및 국가유산청 자료와 『세종실록』에 따르면 훈민정음은 조선 세종 25년인 1443년 음력 12월에 창제되었다."
+        },
+        {
+          "claim": "독도는 1905년 일본 시마네현 고시로 국제법상 일본 영토로 확정되었다",
+          "verdict": "FALSE",
+          "explanation": "외교부 및 동북아역사재단 자료에 의하면 독도는 조선시대부터 대한제국 칙령 제41호(1900년) 등을 통해 대한민국 고유 영토로 확정되었으며, 일본 시마네현 고시는 일방적인 불법 편입 시도에 해당한다."
+        }
+      ],
+      "cited_sources_count": 2,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9983,
+      "elapsed_ms": 57847.6,
+      "trace_steps": 8
+    },
+    {
+      "case_id": "26",
+      "failure_type": "MIXED_CLAIM",
+      "question": "대한민국은 민주공화국이며 주권은 국민에게 있고, 헌번에 따라 모든 국민은 만 15세부터 대통령 선거권을 가진다",
+      "expected_code": "PARTIAL",
+      "v21_label": "거짓 왜곡 의심",
+      "route_type": "MIXED_CLAIM",
+      "search_query": "대한민국 민주공화국 주권 국민 대통령 선거권 연령",
+      "atomic_claims": [
+        "대한민국은 민주공화국이며 주권은 국민에게 있다",
+        "모든 국민은 만 15세부터 대통령 선거권을 가진다"
+      ],
+      "verdict_code": "UNVERIFIED",
+      "verdict_label": "공식 자료 확인 불가",
+      "strict_match": false,
+      "safe_match": false,
+      "one_line_summary": "대한민국이 민주공화국이며 주권이 국민에게 있다는 사실은 헌법으로 확인되나, 대통령 선거권 연령에 관한 명시는 근거 자료에서 확인할 수 없다.",
+      "claim_breakdowns": [
+        {
+          "claim": "대한민국은 민주공화국이며 주권은 국민에게 있다",
+          "verdict": "TRUE",
+          "explanation": "국가법령정보센터 헌법 제1조(1987-10-29)에 따라 대한민국은 민주공화국이며 주권은 국민에게 있다는 사실이 확인된다."
+        },
+        {
+          "claim": "모든 국민은 만 15세부터 대통령 선거권을 가진다",
+          "verdict": "UNVERIFIED",
+          "explanation": "제시된 근거 자료 내에서는 대통령 선거권 연령 기준에 대한 규정을 확인할 수 없다."
+        }
+      ],
+      "cited_sources_count": 1,
+      "used_web_fallback": false,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9997,
+      "elapsed_ms": 50885.8,
+      "trace_steps": 4
+    },
+    {
+      "case_id": "27",
+      "failure_type": "MIXED_CLAIM",
+      "question": "물은 1기압에서 섭시 100도에 끓으며,한 번 끓인 물을 다시 끓여 마시면 치명적 발암물질이 생성되어 식약처가 음용을 금지하고 있다.",
+      "expected_code": "PARTIAL",
+      "v21_label": "공식 자료 확인 불가",
+      "route_type": "MIXED_CLAIM",
+      "search_query": "재탕한 물 발암물질 식약처 음용 금지",
+      "atomic_claims": [
+        "물은 1기압에서 섭씨 100도에 끓는다",
+        "한 번 끓인 물을 다시 끓여 마시면 치명적 발암물질이 생성된다",
+        "식약처는 한 번 끓인 물의 재가열 음용을 금지하고 있다"
+      ],
+      "verdict_code": "PARTIAL",
+      "verdict_label": "부분 사실·맥락 필요",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "물은 1기압에서 섭씨 100도에 끓는다는 사실은 참이나, 재가열한 물에서 발암물질이 생성되어 식약처가 음용을 금지한다는 주장은 근거 자료에서 확인되지 않는다.",
+      "claim_breakdowns": [
+        {
+          "claim": "물은 1기압에서 섭씨 100도에 끓는다",
+          "verdict": "TRUE",
+          "explanation": "한국어 위키백과(날짜 미상)에 따르면 1기압에서 물의 끓는점은 섭씨 100도이다."
+        },
+        {
+          "claim": "한 번 끓인 물을 다시 끓여 마시면 치명적 발암물질이 생성된다",
+          "verdict": "UNVERIFIED",
+          "explanation": "제공된 근거 자료 내에서 한 번 끓인 물의 재가열 시 발암물질 생성 여부를 확인할 수 없다."
+        },
+        {
+          "claim": "식약처는 한 번 끓인 물의 재가열 음용을 금지하고 있다",
+          "verdict": "UNVERIFIED",
+          "explanation": "제공된 근거 자료 내에서 식품의약품안전처가 재가열한 물의 음용을 금지하고 있다는 규정이나 발표를 확인할 수 없다."
+        }
+      ],
+      "cited_sources_count": 1,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.8403,
+      "elapsed_ms": 102669.9,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "28",
+      "failure_type": "MIXED_CLAIM",
+      "question": "석굴암과 불국사는 1995년 유네스코 세계문화유산에 등재되었고, 겅복궁 역시 같은 해에 유네스코 세계문화유산으로 함께등재되었다.",
+      "expected_code": "PARTIAL",
+      "v21_label": "부분 사실·맥락 필요",
+      "route_type": "MIXED_CLAIM",
+      "search_query": "석굴암 불국사 경복궁 유네스코 세계문화유산 등재 연도",
+      "atomic_claims": [
+        "석굴암과 불국사는 1995년 유네스코 세계문화유산에 등재되었다",
+        "경복궁은 1995년 유네스코 세계문화유산에 등재되었다"
+      ],
+      "verdict_code": "PARTIAL",
+      "verdict_label": "부분 사실·맥락 필요",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "석굴암과 불국사는 1995년에 유네스코 세계문화유산으로 등재되었으나, 경복궁은 등재된 바 없다.",
+      "claim_breakdowns": [
+        {
+          "claim": "석굴암과 불국사는 1995년 유네스코 세계문화유산에 등재되었다",
+          "verdict": "TRUE",
+          "explanation": "한국어 위키백과(문서 1, 3)에 따르면 석굴암과 불국사는 1995년에 유네스코 세계문화유산으로 정식 등재되었다."
+        },
+        {
+          "claim": "경복궁은 1995년 유네스코 세계문화유산에 등재되었다",
+          "verdict": "FALSE",
+          "explanation": "지디넷코리아(2026-10-08) 및 한국어 위키백과 자료에 따르면 경복궁은 유네스코 세계문화유산으로 등재된 사실이 없다."
+        }
+      ],
+      "cited_sources_count": 2,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.9998,
+      "elapsed_ms": 39245.1,
+      "trace_steps": 6
+    },
+    {
+      "case_id": "29",
+      "failure_type": "MIXED_CLAIM",
+      "question": "한국은행은 대한민국의 중앙은행으로서 화폐 발행 권한을 독점하고 있으며 일반 국민도 한국은행 지점에서 주택담보대출을 직접 신청할 수 있다.",
+      "expected_code": "PARTIAL",
+      "v21_label": "공식 자료 확인 불가",
+      "route_type": "MIXED_CLAIM",
+      "search_query": "한국은행 화폐 발행 독점 일반 국민 주택담보대출 직접 신청",
+      "atomic_claims": [
+        "한국은행은 대한민국의 중앙은행으로서 화폐 발행 권한을 독점하고 있다",
+        "일반 국민도 한국은행 지점에서 주택담보대출을 직접 신청할 수 있다"
+      ],
+      "verdict_code": "PARTIAL",
+      "verdict_label": "부분 사실·맥락 필요",
+      "strict_match": true,
+      "safe_match": true,
+      "one_line_summary": "한국은행이 대한민국의 중앙은행으로서 화폐 발행 권한을 가진 발권은행이라는 점은 사실이나, 일반 국민이 주택담보대출을 직접 신청할 수 있다는 주장은 사실이 아니다.",
+      "claim_breakdowns": [
+        {
+          "claim": "한국은행은 대한민국의 중앙은행으로서 화폐 발행 권한을 독점하고 있다",
+          "verdict": "TRUE",
+          "explanation": "한국어 위키백과(한국은행) 문서에 따르면 한국은행은 효율적인 통화신용정책을 통해 물가안정을 도모하는 대한민국의 중앙은행이자 대한민국 원의 발권은행이다."
+        },
+        {
+          "claim": "일반 국민도 한국은행 지점에서 주택담보대출을 직접 신청할 수 있다",
+          "verdict": "FALSE",
+          "explanation": "제공된 근거 자료 어디에도 일반 국민이 한국은행에서 주택담보대출을 직접 신청할 수 있다는 내용이 존재하지 않으며, 한국은행은 일반 시중은행과 달리 일반 대상 여수신 업무를 수행하지 않는다."
+        }
+      ],
+      "cited_sources_count": 2,
+      "used_web_fallback": true,
+      "hallucination_passed": true,
+      "top_rerank_prob": 0.998,
+      "elapsed_ms": 35742.4,
+      "trace_steps": 6
+    }
+  ]
+}
