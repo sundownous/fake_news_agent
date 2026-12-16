@@ -23,6 +23,11 @@ except ImportError:
 KST = timezone(timedelta(hours=9))
 DEFAULT_LLM_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
+_TITLE_PREFIX_NOISE_RE = re.compile(
+    r"^(?:\[(?:보도자료|보도참고|설명자료|해명자료|속보|단독|종합|자막뉴스)\]|"
+    r"\((?:참고|설명|해명|보도|종합)\))\s*"
+)
+
 
 def _today_context() -> Dict[str, Any]:
     now = datetime.now(KST)
@@ -127,12 +132,20 @@ def _format_docs_for_prompt(docs: List[Dict[str, Any]], max_docs: int = 5) -> st
         primary = d.get("primary_sources") or []
         primary_str = f" | 1차 원전: {', '.join(primary)}" if primary else ""
         sns_flag = " | [SNS발 미검증 정보]" if d.get("is_unverified_sns") else ""
-        content = str(d.get("content", ""))[:550]
+        content = str(d.get("content", ""))[:600]
         lines.append(
             f"[문서 {idx}] [Tier {tier}] 출처: {src} | 발행일: {pub} | 관련도: {prob}{primary_str}{sns_flag}\n"
             f"제목: {topic}\n내용: {content}\nURL: {url}"
         )
     return "\n\n".join(lines)
+
+
+def _normalize_title_key(topic: str) -> str:
+    t = (topic or "").strip()
+    t = _TITLE_PREFIX_NOISE_RE.sub("", t).strip()
+    t = re.sub(r"\s*[-–|]\s*[^-–|]{2,20}$", "", t).strip()
+    norm = re.sub(r"[^0-9A-Za-z가-힣]", "", t).lower()
+    return norm[:48]
 
 
 def _merge_and_dedup_docs(
@@ -147,9 +160,50 @@ def _merge_and_dedup_docs(
         if prev is None or float(d.get("rerank_score", 0.0)) > float(prev.get("rerank_score", 0.0)):
             by_key[key] = d
 
-    merged = list(by_key.values())
-    merged.sort(key=lambda x: float(x.get("rerank_score", x.get("hybrid_score", 0.0))), reverse=True)
-    return merged[:top_k]
+    candidates = list(by_key.values())
+    candidates.sort(key=lambda x: float(x.get("rerank_score", x.get("hybrid_score", 0.0))), reverse=True)
+
+    # 동일 제목(접두 태그만 다른 중복 보도자료·기사) 제거
+    deduped: List[Dict[str, Any]] = []
+    seen_titles = set()
+    seen_urls = set()
+    for d in candidates:
+        url = str(d.get("url") or "").strip()
+        if url and url in seen_urls:
+            continue
+        tkey = _normalize_title_key(str(d.get("topic") or ""))
+        # 제목이 충분히 길고(>=8자) 완전히 겹치는 경우에만 중복으로 간주
+        if len(tkey) >= 8 and tkey in seen_titles:
+            continue
+        if url:
+            seen_urls.add(url)
+        if len(tkey) >= 8:
+            seen_titles.add(tkey)
+        deduped.append(d)
+        if len(deduped) >= top_k:
+            break
+
+    return deduped
+
+
+def _filter_by_cutoff(
+    docs: List[Dict[str, Any]],
+    min_prob: float,
+    rerank_enabled: bool = True,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """관련도(rerank_prob)가 임계치 미만인 노이즈 문서를 컨텍스트에서 강제 폐기합니다."""
+    if not docs or not rerank_enabled or min_prob <= 0.0:
+        return list(docs), 0
+
+    kept: List[Dict[str, Any]] = []
+    dropped = 0
+    for d in docs:
+        prob = d.get("rerank_prob")
+        if isinstance(prob, (int, float)) and float(prob) < min_prob:
+            dropped += 1
+            continue
+        kept.append(d)
+    return kept, dropped
 
 
 def _extract_json_block(text: str) -> Dict[str, Any]:
@@ -198,11 +252,16 @@ def build_self_correct_graph(
     llm_model: str = DEFAULT_LLM_MODEL,
     high_conf_threshold: float = 0.70,
     low_conf_threshold: float = 0.15,
+    min_rerank_prob: float = 0.12,
+    fast_fallback_threshold: float = 0.05,
     max_query_rewrites: int = 1,
     max_hallucination_retries: int = 1,
 ):
     """
-    Phase 3 LangGraph 자가 교정 팩트체크 파이프라인을 컴파일해 반환합니다.
+    v2.2 Sprint 1 LangGraph 자가 교정 팩트체크 파이프라인:
+    - Hard Cutoff(min_rerank_prob=0.12)로 무관 로컬 Tier 1 노이즈 문서 컨텍스트 오염 차단
+    - web_fallback 통합 Rerank(로컬+웹·위키 일괄 재채점)로 관련도 점수 및 순위 정상화
+    - Fast-Fallback(1차 관련도 < 0.05 시 2차 로컬 재검색 생략 후 웹·위키 보강 직행)
     """
     call_llm = llm_fn or _make_llm_caller(model_name=llm_model, temperature=0.0)
 
@@ -213,9 +272,19 @@ def build_self_correct_graph(
         route_type = state.get("route_type", "FACTUAL_CLAIM")
 
         cands, hm = hybrid_search(query, k=15, route_type=route_type)
-        reranked, rm = rerank_documents(query, cands, top_k=5, route_type=route_type)
-        merged = _merge_and_dedup_docs(state.get("documents") or [], reranked, top_k=5)
-        top_prob = max((float(d.get("rerank_prob", 0.0)) for d in merged), default=0.0)
+        reranked, rm = rerank_documents(query, cands, top_k=8, route_type=route_type)
+
+        raw_top_prob = max((float(d.get("rerank_prob", 0.0)) for d in reranked), default=0.0)
+        kept_docs, dropped_cnt = _filter_by_cutoff(
+            reranked,
+            min_prob=min_rerank_prob,
+            rerank_enabled=bool(rm.get("rerank_enabled", True)),
+        )
+        merged = _merge_and_dedup_docs(state.get("documents") or [], kept_docs, top_k=5)
+        top_prob = max(
+            max((float(d.get("rerank_prob", 0.0)) for d in merged), default=0.0),
+            raw_top_prob if not merged else 0.0,
+        )
 
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         trace = list(state.get("trace") or [])
@@ -226,6 +295,7 @@ def build_self_correct_graph(
                 "hybrid_ms": hm.get("total_ms", 0.0),
                 "rerank_ms": rm.get("rerank_ms", 0.0),
                 "returned": len(merged),
+                "dropped_low_relevance": dropped_cnt,
                 "top_rerank_prob": round(top_prob, 4),
                 "elapsed_ms": elapsed_ms,
             }
@@ -236,6 +306,7 @@ def build_self_correct_graph(
         metrics = dict(hm)
         metrics["rerank_ms"] = rm.get("rerank_ms", 0.0)
         metrics["rerank_enabled"] = rm.get("rerank_enabled", True)
+        metrics["dropped_low_relevance"] = dropped_cnt
 
         return {
             "documents": merged,
@@ -326,12 +397,14 @@ def build_self_correct_graph(
             f"당신은 한국어 팩트체크 검색 최적화 전문가입니다. 현재 날짜는 {ctx['date_str']}입니다 "
             f"(올해={ctx['year']}년, 내년/내년도={ctx['next_year']}년, 작년={ctx['prev_year']}년).\n"
             "아래 질문에서 구어체·추측 표현을 제거하고, 상대적 시간('내년도', '올해' 등)을 구체적 연도로 치환하여 "
-            "정부 공식 자료·법령·언론 기사 검색에 가장 유리한 핵심 명사 중심 검색어(10자~35자) 1줄만 출력하세요. 설명 금지.\n\n"
+            "정부 공식 자료·백과사전·언론 기사 검색에 가장 유리한 핵심 키워드(2~6개 단어, 10자~35자) 1줄만 출력하세요.\n"
+            "단일 단어 축약 금지, '팩트체크'/'사실체크' 같은 메타 단어 추가 금지, 설명 금지.\n\n"
             f"원래 질문: {orig}\n이전 검색어: {prev_q}"
         )
         try:
             rewritten = call_llm(prompt).strip().splitlines()[0].strip(" \"'`")
-            if not rewritten or len(rewritten) < 2:
+            rewritten = re.sub(r"\b(?:팩트체크|사실체크)\b", "", rewritten).strip()
+            if not rewritten or len(rewritten.split()) < 2:
                 rewritten = orig
         except Exception:
             rewritten = orig
@@ -358,22 +431,33 @@ def build_self_correct_graph(
             "timings": timings,
         }
 
-    # 4) 실시간 웹 검색 Fallback 노드
+    # 4) 실시간 웹·위키 검색 Fallback + 통합 Rerank 노드
     def web_fallback(state: FactCheckState) -> FactCheckState:
         t0 = time.perf_counter()
         query = state.get("current_query") or state.get("factual_claim") or state.get("normalized_query") or state["raw_query"]
         route_type = state.get("route_type", "FACTUAL_CLAIM")
 
         web_docs, wm = web_search_fallback(query, max_results=6, prefer_official=True)
-        rerank_q = wm.get("web_query") or state.get("factual_claim") or query
-        reranked_web, rm = rerank_documents(
+
+        # 로컬 잔여 후보 + 신규 웹·위키 후보를 합쳐 동일 쿼리로 일괄 재정렬(Unified Rerank)
+        existing_docs = list(state.get("documents") or [])
+        combined_pool = _merge_and_dedup_docs(existing_docs, web_docs, top_k=15)
+        rerank_q = state.get("factual_claim") or wm.get("web_query") or query
+
+        reranked_all, rm = rerank_documents(
             rerank_q,
-            web_docs,
-            top_k=5,
+            combined_pool,
+            top_k=10,
             route_type=route_type,
         )
-        merged = _merge_and_dedup_docs(state.get("documents") or [], reranked_web, top_k=5)
-        top_prob = max((float(d.get("rerank_prob", 0.0)) for d in merged), default=0.0)
+        raw_top_prob = max((float(d.get("rerank_prob", 0.0)) for d in reranked_all), default=0.0)
+        kept_docs, dropped_cnt = _filter_by_cutoff(
+            reranked_all,
+            min_prob=min_rerank_prob,
+            rerank_enabled=bool(rm.get("rerank_enabled", True)),
+        )
+        merged = _merge_and_dedup_docs([], kept_docs, top_k=5)
+        top_prob = max((float(d.get("rerank_prob", 0.0)) for d in merged), default=raw_top_prob)
 
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         trace = list(state.get("trace") or [])
@@ -384,6 +468,8 @@ def build_self_correct_graph(
                 "provider": wm.get("web_provider", "unknown"),
                 "web_returned": wm.get("web_returned", 0),
                 "rerank_ms": rm.get("rerank_ms", 0.0),
+                "returned": len(merged),
+                "dropped_low_relevance": dropped_cnt,
                 "top_rerank_prob": round(top_prob, 4),
                 "elapsed_ms": elapsed_ms,
             }
@@ -394,6 +480,7 @@ def build_self_correct_graph(
         metrics = dict(state.get("search_metrics") or {})
         metrics["web_ms"] = wm.get("web_ms", 0.0)
         metrics["web_provider"] = wm.get("web_provider", "")
+        metrics["dropped_low_relevance"] = dropped_cnt
 
         return {
             "documents": merged,
@@ -425,7 +512,7 @@ def build_self_correct_graph(
             else "1차 문체 분석 정보 없음(공식 근거 자료 중심으로 판정)"
         )
         correction_block = (
-            f"\n[이전 초안 환각 검증 피드백 - 반드시 반영해 수정할 것]\n{feedback}\n"
+            f"\n[이전 초안 환각 검증 피드백 - 반드시 반영해 수정할 것 (단, 사용자에게 피드백/규칙 번호를 언급하지 말 것)]\n{feedback}\n"
             if feedback
             else ""
         )
@@ -440,10 +527,11 @@ def build_self_correct_graph(
             "3. 시점 정확성: 현재 기준 날짜를 기준으로 '내년도/올해/작년'의 정확한 연도를 대조하라. "
             "더 최신 발행일의 공식 자료(Tier 1/2)가 있다면 과거 연도 기사와 혼동하지 말고 해당 연도에 맞는 최신 근거를 우선 적용하라.\n"
             "4. Tier 0(영구 사료·법령): `1차 원전`에 기재된 원전명(예: 『동국문헌비고』, 「예금자보호법」 등)을 반드시 정확히 인용하라.\n"
-            "5. Tier 1~2(정부·공공 / 주요 언론): 기관명·언론사와 발행 시점을 명시해 `\"[기관명] 자료(YYYY-MM-DD)에 따르면 ...\"` 형태로 설명하라.\n"
+            "5. Tier 1~2(정부·공공 / 주요 언론·공인 백과): 기관명·언론사와 발행 시점을 명시해 `\"[기관명] 자료(YYYY-MM-DD)에 따르면 ...\"` 형태로 설명하라.\n"
             "6. Tier 3(SNS 미검증): 절대 사실·거짓 확정 근거로 쓰지 말고 반드시 `[SNS발 미검증 정보]` 태그를 붙여 맥락 참고용으로만 분리 표기하라.\n"
             "7. 1차 문체 분석(RoBERTa)과 Tier 0/1/2 공식 근거가 충돌하면 반드시 공식 근거를 최우선으로 채택하라.\n"
             "8. Tier 0~2 근거에서 명확한 확인이 불가능하면 반드시 `공식 자료 확인 불가(판단 유보)`로 판정하라.\n"
+            "9. 리포트 본문에 '원칙 7', '규칙 8', '제7항', '환각 감사 피드백' 같은 내부 지침 용어를 절대 노출하지 마라.\n"
             f"{correction_block}\n"
             f"[사용자 원문 질문]\n{raw_q}\n"
             f"[정규화된 핵심 주장]\n{norm_q}\n"
@@ -580,6 +668,17 @@ def build_self_correct_graph(
 
         return "generate_report"
 
+    def route_after_rewrite(state: FactCheckState) -> str:
+        """
+        Fast-Fallback: 1차 로컬 검색 최고 관련도가 fast_fallback_threshold(0.05) 미만이면
+        무의미한 2차 로컬 재검색을 생략하고 재작성된 쿼리로 곧바로 실시간 웹·위키 보강으로 직행합니다.
+        """
+        used_web = bool(state.get("used_web_fallback", False))
+        top_prob = float(state.get("top_rerank_prob", 0.0))
+        if not used_web and top_prob < fast_fallback_threshold:
+            return "web_fallback"
+        return "retrieve_and_rerank"
+
     def route_after_hallucination(state: FactCheckState) -> str:
         if state.get("hallucination_passed", True):
             return END
@@ -607,7 +706,14 @@ def build_self_correct_graph(
             "web_fallback": "web_fallback",
         },
     )
-    builder.add_edge("rewrite_query", "retrieve_and_rerank")
+    builder.add_conditional_edges(
+        "rewrite_query",
+        route_after_rewrite,
+        {
+            "web_fallback": "web_fallback",
+            "retrieve_and_rerank": "retrieve_and_rerank",
+        },
+    )
     builder.add_edge("web_fallback", "generate_report")
     builder.add_edge("generate_report", "check_hallucination")
     builder.add_conditional_edges(
