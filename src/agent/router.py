@@ -25,7 +25,7 @@ _FACT_CLUE_RE = re.compile(
 
 # 단일 명제에서 영구 법령·역사·공식 사료 라우팅 누락을 보정하는 패턴
 _HISTORICAL_LEGAL_HINT_RE = re.compile(
-    r"(?:대한민국\s*헌법|헌법\s*제?\d*조|헌법상|근로기준법|예금자보호법|훈민정음|"
+    r"(?:독도|대한민국\s*헌법|헌법\s*제?\d*조|헌법상|근로기준법|예금자보호법|훈민정음|"
     r"유네스코\s*세계|대한제국\s*칙령|태정관지령|동국문헌비고|시마네현\s*고시|대법원\s*판결|헌법재판소)"
 )
 
@@ -40,6 +40,31 @@ _DOUBLE_NEG_TAIL_PATTERNS = [
         r"하지\s*않아|않지\s*않아|아닌가|아니야|아니지)\s*$"
     ),
 ]
+
+# LLM 라우터 실패 또는 분해 누락 시 작동하는 규칙 기반 복합 주장 분해 패턴
+_COMPOUND_SPLIT_RE = re.compile(
+    r"(되었고|됐고|되었으며|됐으며|했으며|했고|있으며|있고|없으며|없고|였으며|이었으며|받았고|하였고|이지만|지만)\s*,\s*"
+)
+_CONNECTIVE_TO_DECLARATIVE = {
+    "되었고": "되었다",
+    "됐고": "됐다",
+    "되었으며": "되었다",
+    "됐으며": "됐다",
+    "했으며": "했다",
+    "했고": "했다",
+    "있으며": "있다",
+    "있고": "있다",
+    "없으며": "없다",
+    "없고": "없다",
+    "였으며": "였다",
+    "이었으며": "이었다",
+    "받았고": "받았다",
+    "하였고": "하였다",
+    "이지만": "이다",
+    "지만": "다",
+}
+_SUBJECT_HINT_RE = re.compile(r"[가-힣A-Za-z0-9]+(?:은|는|이|가|도|역시)\b")
+_YEAR_RE = re.compile(r"\b(1\d{3}|20\d{2})년")
 
 ROUTER_SYSTEM_PROMPT = """너는 중립적이고 비식별 원칙을 준수하는 '팩트체크 발화 유형 라우터'다.
 특정 인물·정당·진영에 대한 어떠한 정치적 편향도 없이, 오직 문장의 구조와 객관적 검증 가능성만 판단하라.
@@ -125,6 +150,42 @@ def neutralize_polarity_for_search(text: str) -> str:
     return candidate if len(candidate) >= 4 else cleaned
 
 
+def split_compound_claims_rule(text: str) -> List[str]:
+    """
+    LLM 라우터가 복합 사실 문장 분해를 놓치거나 폴백했을 때 동작하는
+    규칙 기반 원자 주장 분해 백업입니다.
+    """
+    s = re.sub(r"\s+", " ", (text or "").strip()).strip(" .\"'")
+    if len(s) < 20:
+        return [s] if s else []
+
+    m = _COMPOUND_SPLIT_RE.search(s)
+    if not m:
+        return [s]
+
+    conn = m.group(1)
+    left_raw = s[: m.start()].strip()
+    right_raw = s[m.end() :].strip(" .\"'")
+
+    if len(left_raw) < 8 or len(right_raw) < 10:
+        return [s]
+
+    # 뒷절에 독립 주어·화제 단서가 없으면 단일 문장으로 유지 (과분해 방지)
+    if not _SUBJECT_HINT_RE.search(right_raw[:24]):
+        return [s]
+
+    decl_end = _CONNECTIVE_TO_DECLARATIVE.get(conn, conn)
+    left_claim = f"{left_raw}{decl_end}".strip()
+    right_claim = right_raw
+
+    # 앞절의 연도를 뒷절의 '같은 해'에 자동 복원 (예: 1995년)
+    year_m = _YEAR_RE.search(left_claim)
+    if year_m and re.search(r"같은\s*해", right_claim):
+        right_claim = re.sub(r"같은\s*해", f"{year_m.group(1)}년", right_claim)
+
+    return [left_claim, right_claim]
+
+
 def _extract_json_block(text: str) -> Optional[Dict[str, Any]]:
     raw = text.strip()
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
@@ -149,7 +210,7 @@ def _extract_text(content: Any) -> str:
                 parts.append(item)
             elif isinstance(item, dict) and "text" in item:
                 parts.append(str(item["text"]))
-        return "\n".join(parts)
+        return "".join(parts)
     return str(content)
 
 
@@ -176,8 +237,8 @@ def route_utterance(
 ) -> RouteDecision:
     """
     1차 경량 규칙 필터로 명백한 비방·욕설을 즉시 차단(API 호출 0회)하고,
-    나머지 문장은 LLM 라우터(temperature=0)로 유형 분류, 복합 주장 원자 분해,
-    검색 전용 극성 중립화를 수행합니다.
+    나머지 문장은 LLM 라우터(temperature=0) + 규칙 기반 복합 주장 분해 백업으로
+    유형 분류, 원자 주장 분해, 검색 전용 극성 중립화를 수행합니다.
     """
     text = normalized_query.strip()
     if len(text) < 2:
@@ -245,6 +306,12 @@ def route_utterance(
 
             atomic_claims = _clean_atomic_claims(parsed.get("atomic_claims"), factual_claim)
 
+            # LLM이 2절 복합 사실 문장을 1개로 뭉갠 경우 규칙 백업으로 분해 보정
+            if len(atomic_claims) == 1:
+                rule_split = split_compound_claims_rule(factual_claim)
+                if len(rule_split) >= 2:
+                    atomic_claims = rule_split
+
             # 독립된 객관적 사실 주장이 2개 이상 분해되면 MIXED_CLAIM으로 일관 처리
             if len(atomic_claims) >= 2:
                 route_type = "MIXED_CLAIM"
@@ -266,8 +333,15 @@ def route_utterance(
     except Exception:
         pass
 
-    # 안전 Fallback: 라우터 호출 실패 시 일반 사실 주장으로 통과
-    fallback_route = "HISTORICAL_OR_LEGAL" if _HISTORICAL_LEGAL_HINT_RE.search(text) else "FACTUAL_CLAIM"
+    # 안전 Fallback: 라우터 호출 실패 시에도 규칙 기반 복합 주장 분해 적용
+    rule_claims = split_compound_claims_rule(text)
+    if len(rule_claims) >= 2:
+        fallback_route = "MIXED_CLAIM"
+    elif _HISTORICAL_LEGAL_HINT_RE.search(text):
+        fallback_route = "HISTORICAL_OR_LEGAL"
+    else:
+        fallback_route = "FACTUAL_CLAIM"
+
     return RouteDecision(
         route_type=fallback_route,
         factual_claim=text,
@@ -276,5 +350,5 @@ def route_utterance(
         reason="라우터 기본 통과(Fallback)",
         used_llm=False,
         search_query=neutralize_polarity_for_search(text),
-        atomic_claims=[text],
+        atomic_claims=rule_claims or [text],
     )

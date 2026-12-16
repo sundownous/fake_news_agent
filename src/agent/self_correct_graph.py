@@ -6,10 +6,12 @@ import json
 import os
 import re
 import time
+import urllib.parse
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable, Dict, List, Optional, Tuple, TypedDict
+from typing import Any, Callable, Dict, List, Literal, Optional, Tuple, TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel, Field
 
 from src.agent.router import neutralize_polarity_for_search
 from src.retrieval.hybrid import hybrid_search
@@ -29,6 +31,54 @@ _TITLE_PREFIX_NOISE_RE = re.compile(
     r"^(?:\[(?:보도자료|보도참고|설명자료|해명자료|속보|단독|종합|자막뉴스)\]|"
     r"\((?:참고|설명|해명|보도|종합)\))\s*"
 )
+
+# 사용자 출력에서 내부 지침·규칙 번호·감사 피드백 문구 누출 제거
+_INTERNAL_LEAK_RE = re.compile(
+    r"(?:본\s*(?:에이전트|지침)의\s*(?:원칙|규칙)\s*(?:\([^)]*\)|\d+항?)\s*에\s*따라\s*,?\s*|"
+    r"(?:앞선|이전)\s*환각\s*(?:감사|검증)\s*피드백[^.,\n]*?(?:에\s*따라|반영하여)\s*,?\s*|"
+    r"(?:제\s*\d+\s*항|원칙\s*\d+|규칙\s*\d+)\s*에\s*따라\s*,?\s*)"
+)
+
+VERDICT_CODE_TO_LABEL: Dict[str, str] = {
+    "TRUE": "사실 부합",
+    "PARTIAL": "부분 사실·맥락 필요",
+    "FALSE": "거짓·왜곡 의심",
+    "UNVERIFIED": "공식 자료 확인 불가",
+}
+
+
+# --- Structured Output Schema (Pydantic v1/v2 호환) ---
+class ClaimBreakdownItem(BaseModel):
+    claim: str = Field(..., description="검증된 개별 사실 명제")
+    verdict: Literal["TRUE", "FALSE", "PARTIAL", "UNVERIFIED"] = Field(
+        default="UNVERIFIED", description="세부 명제 판정 코드"
+    )
+    explanation: str = Field(default="", description="세부 명제 대조 설명")
+
+
+class CitedSourceItem(BaseModel):
+    doc_index: int
+    source_tier: int = 2
+    source: str = "미상"
+    topic: str = ""
+    published_at: str = ""
+    url: str = ""
+
+
+class StructuredFactCheckReport(BaseModel):
+    verdict_code: Literal["TRUE", "PARTIAL", "FALSE", "UNVERIFIED"] = "UNVERIFIED"
+    verdict_label: str = "공식 자료 확인 불가"
+    one_line_summary: str = ""
+    claim_breakdowns: List[ClaimBreakdownItem] = Field(default_factory=list)
+    evidence_bullets: List[str] = Field(default_factory=list)
+    cited_doc_indices: List[int] = Field(default_factory=list)
+    cited_sources: List[CitedSourceItem] = Field(default_factory=list)
+
+
+def _model_to_dict(model_obj: BaseModel) -> Dict[str, Any]:
+    if hasattr(model_obj, "model_dump"):
+        return model_obj.model_dump()  # Pydantic v2
+    return model_obj.dict()  # Pydantic v1
 
 
 def _today_context() -> Dict[str, Any]:
@@ -68,6 +118,7 @@ class FactCheckState(TypedDict, total=False):
     used_web_fallback: bool
 
     draft_report: str
+    structured_report: Dict[str, Any]
     hallucination_passed: bool
     hallucination_feedback: str
     hallucination_retries: int
@@ -88,7 +139,7 @@ def _extract_text(content: Any) -> str:
                 parts.append(item)
             elif isinstance(item, dict) and "text" in item:
                 parts.append(str(item["text"]))
-        return "\n".join(parts)
+        return "".join(parts)
     return str(content)
 
 
@@ -124,6 +175,204 @@ def _make_llm_caller(model_name: str = DEFAULT_LLM_MODEL, temperature: float = 0
         return (getattr(resp, "text", "") or "").strip()
 
     return _call
+
+
+def _sanitize_output_text(text: str) -> str:
+    """GFM 취소선 버그(~) 방지 및 내부 지침·피드백 노출 문구 제거"""
+    if not text:
+        return ""
+    s = str(text)
+    s = _INTERNAL_LEAK_RE.sub("", s)
+    parts = re.split(r"(https?://\S+)", s)
+    cleaned_parts = [
+        p if p.startswith("http") else p.replace("~", "–")
+        for p in parts
+    ]
+    return re.sub(r"[ \t]{2,}", " ", "".join(cleaned_parts)).strip()
+
+
+def _normalize_verdict_code(raw_code: Any, raw_label: Any = "") -> str:
+    code = str(raw_code or "").upper().strip()
+    if code in VERDICT_CODE_TO_LABEL:
+        return code
+    blob = f"{code} {raw_label or ''}"
+    if any(k in blob for k in ("PARTIAL", "부분 사실", "일부 사실", "맥락 필요")):
+        return "PARTIAL"
+    if any(k in blob for k in ("FALSE", "거짓", "왜곡", "허위", "사실 불일치")):
+        return "FALSE"
+    if any(k in blob for k in ("UNVERIFIED", "확인 불가", "판단 유보", "근거 부족")):
+        return "UNVERIFIED"
+    if any(k in blob for k in ("TRUE", "사실 부합", "사실")):
+        return "TRUE"
+    return "UNVERIFIED"
+
+
+def _build_structured_report(
+    parsed: Dict[str, Any],
+    docs: List[Dict[str, Any]],
+) -> StructuredFactCheckReport:
+    v_code = _normalize_verdict_code(parsed.get("verdict_code"), parsed.get("verdict_label"))
+    v_label = VERDICT_CODE_TO_LABEL[v_code]
+    summary = _sanitize_output_text(str(parsed.get("one_line_summary") or ""))
+
+    breakdowns: List[ClaimBreakdownItem] = []
+    raw_breakdowns = parsed.get("claim_breakdowns")
+    if isinstance(raw_breakdowns, list):
+        for item in raw_breakdowns[:4]:
+            if not isinstance(item, dict):
+                continue
+            c_text = _sanitize_output_text(str(item.get("claim") or ""))
+            c_exp = _sanitize_output_text(str(item.get("explanation") or ""))
+            if not c_text:
+                continue
+            c_code = _normalize_verdict_code(item.get("verdict"), c_exp)
+            breakdowns.append(
+                ClaimBreakdownItem(claim=c_text, verdict=c_code, explanation=c_exp)  # type: ignore[arg-type]
+            )
+
+    # 복합 주장 경계 결정론적 보정: 세부 주장 중 참(TRUE)과 거짓(FALSE)이 공존하면 PARTIAL로 통일
+    if len(breakdowns) >= 2:
+        verdict_set = {b.verdict for b in breakdowns}
+        if "TRUE" in verdict_set and "FALSE" in verdict_set:
+            v_code = "PARTIAL"
+            v_label = VERDICT_CODE_TO_LABEL["PARTIAL"]
+
+    bullets: List[str] = []
+    raw_bullets = parsed.get("evidence_bullets")
+    if isinstance(raw_bullets, list):
+        for b in raw_bullets[:8]:
+            b_clean = _sanitize_output_text(str(b or ""))
+            if b_clean:
+                bullets.append(b_clean)
+
+    # 문서 인덱스(1-based) 기반 결정론적 출처 매핑 (URL 환각·인코딩 깨짐 원천 차단)
+    valid_indices: List[int] = []
+    raw_indices = parsed.get("cited_doc_indices")
+    if isinstance(raw_indices, list):
+        for idx_val in raw_indices:
+            try:
+                i = int(idx_val)
+                if 1 <= i <= len(docs) and i not in valid_indices:
+                    valid_indices.append(i)
+            except (TypeError, ValueError):
+                continue
+
+    cited_sources: List[CitedSourceItem] = []
+    for i in valid_indices:
+        d = docs[i - 1]
+        cited_sources.append(
+            CitedSourceItem(
+                doc_index=i,
+                source_tier=int(d.get("source_tier", 2)),
+                source=str(d.get("source", "미상")),
+                topic=str(d.get("topic", "")),
+                published_at=str(d.get("published_at") or "날짜 미상"),
+                url=str(d.get("url") or ""),
+            )
+        )
+
+    return StructuredFactCheckReport(
+        verdict_code=v_code,  # type: ignore[arg-type]
+        verdict_label=v_label,
+        one_line_summary=summary,
+        claim_breakdowns=breakdowns,
+        evidence_bullets=bullets,
+        cited_doc_indices=valid_indices,
+        cited_sources=cited_sources,
+    )
+
+
+def _render_markdown_from_structured(
+    report: StructuredFactCheckReport,
+    cls_data: Optional[Dict[str, Any]],
+) -> str:
+    """StructuredFactCheckReport로부터 하위 호환 4섹션 마크다운 리포트를 결정론적으로 조립합니다."""
+    lines: List[str] = []
+
+    lines.append("### 1. 최종 판정")
+    if report.one_line_summary:
+        lines.append(f"- **{report.verdict_label}** ({report.one_line_summary})")
+    else:
+        lines.append(f"- **{report.verdict_label}**")
+    lines.append("")
+
+    lines.append("### 2. AI 분류기(RoBERTa) 1차 문체 분석")
+    if cls_data:
+        lines.append(
+            f"- 1차 문체 분석(RoBERTa) 결과 정상(REAL) 확률 {cls_data.get('real_prob', 0)}%, "
+            f"왜곡 의심(FAKE) 확률 {cls_data.get('fake_prob', 0)}%로 산출되었습니다. "
+            "본 지표는 문장의 어조·자극성을 측정하는 보조 참고치이며, 최종 판정은 공신력 사료 및 공식 근거 대조 결과를 최우선으로 확정했습니다."
+        )
+    else:
+        lines.append("- 1차 문체 분석 정보 없이 공신력 사료 및 공식 근거 중심으로 검증했습니다.")
+    lines.append("")
+
+    lines.append("### 3. 공신력 사료·공식 자료 대조 결과")
+    if report.claim_breakdowns:
+        tag_map = {
+            "TRUE": "사실 부합",
+            "FALSE": "거짓·왜곡",
+            "PARTIAL": "부분 사실",
+            "UNVERIFIED": "확인 불가",
+        }
+        for idx, item in enumerate(report.claim_breakdowns, 1):
+            tag = tag_map.get(item.verdict, item.verdict)
+            lines.append(f"- **세부 주장 {idx} [{tag}]:** {item.claim}")
+            if item.explanation:
+                lines.append(f"  - {item.explanation}")
+    for b in report.evidence_bullets:
+        lines.append(f"- {b}")
+    if not report.claim_breakdowns and not report.evidence_bullets:
+        lines.append("- 검색된 공식 근거 자료가 부족하여 객관적 진위 확인을 유보합니다.")
+    lines.append("")
+
+    lines.append("### 4. 참고 출처")
+    if report.cited_sources:
+        for src in report.cited_sources:
+            pub = src.published_at or "날짜 미상"
+            if src.url:
+                lines.append(f"- [Tier {src.source_tier}] {src.source}, {src.topic} ({pub}), {src.url}")
+            else:
+                lines.append(f"- [Tier {src.source_tier}] {src.source}, {src.topic} ({pub})")
+    else:
+        lines.append("- (인용된 공식 근거 자료 없음)")
+
+    return "\n".join(lines).strip()
+
+
+def _fallback_structured_from_markdown(
+    markdown_text: str,
+    docs: List[Dict[str, Any]],
+) -> StructuredFactCheckReport:
+    """테스트 목(mock) 또는 비JSON 폴백 응답을 구조화 스키마로 안전 변환합니다."""
+    m = re.search(r"###\s*1\.\s*최종\s*판정(.*?)(?:###\s*2\.|$)", markdown_text or "", flags=re.DOTALL)
+    head = (m.group(1) if m else (markdown_text or "")[:240]).strip()
+    v_code = _normalize_verdict_code("", head)
+    summary = re.sub(r"^[\-\*\s]+", "", head).replace("**", "").strip()
+    cited_indices = [
+        idx for idx, d in enumerate(docs, 1)
+        if d.get("url") and str(d["url"]) in (markdown_text or "")
+    ]
+    cited_sources = [
+        CitedSourceItem(
+            doc_index=i,
+            source_tier=int(docs[i - 1].get("source_tier", 2)),
+            source=str(docs[i - 1].get("source", "미상")),
+            topic=str(docs[i - 1].get("topic", "")),
+            published_at=str(docs[i - 1].get("published_at") or "날짜 미상"),
+            url=str(docs[i - 1].get("url") or ""),
+        )
+        for i in cited_indices
+    ]
+    return StructuredFactCheckReport(
+        verdict_code=v_code,  # type: ignore[arg-type]
+        verdict_label=VERDICT_CODE_TO_LABEL[v_code],
+        one_line_summary=summary[:180],
+        claim_breakdowns=[],
+        evidence_bullets=[],
+        cited_doc_indices=cited_indices,
+        cited_sources=cited_sources,
+    )
 
 
 def _format_docs_for_prompt(docs: List[Dict[str, Any]], max_docs: int = 5) -> str:
@@ -190,6 +439,41 @@ def _merge_and_dedup_docs(
             break
 
     return deduped
+
+
+def _rerank_dual_query(
+    primary_q: str,
+    secondary_q: str,
+    docs: List[Dict[str, Any]],
+    top_k: int,
+    route_type: str,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    웹 보강 후보를 재작성 키워드 쿼리(primary_q)와 원문 중립 명제(secondary_q) 양쪽으로
+    채점하여 문서별 최댓값을 선택합니다(키워드 매칭과 의미 매칭 모두 보존).
+    """
+    if not docs:
+        return [], {"rerank_ms": 0.0, "rerank_candidates": 0, "rerank_enabled": True}
+
+    p_q = (primary_q or "").strip()
+    s_q = (secondary_q or "").strip()
+    r1, m1 = rerank_documents(p_q or s_q, docs, top_k=len(docs), route_type=route_type)
+
+    if not s_q or not p_q or s_q == p_q or not m1.get("rerank_enabled", True):
+        return r1[:top_k], m1
+
+    r2, m2 = rerank_documents(s_q, docs, top_k=len(docs), route_type=route_type)
+    by_key: Dict[str, Dict[str, Any]] = {}
+    for d in r1 + r2:
+        key = d.get("doc_id") or d.get("url") or d.get("topic") or str(id(d))
+        prev = by_key.get(key)
+        if prev is None or float(d.get("rerank_score", 0.0)) > float(prev.get("rerank_score", 0.0)):
+            by_key[key] = d
+
+    merged = sorted(by_key.values(), key=lambda x: float(x.get("rerank_score", 0.0)), reverse=True)
+    meta = dict(m1)
+    meta["rerank_ms"] = round(float(m1.get("rerank_ms", 0.0)) + float(m2.get("rerank_ms", 0.0)), 2)
+    return merged[:top_k], meta
 
 
 def _merge_balanced_claim_docs(
@@ -259,13 +543,19 @@ def _filter_by_cutoff(
 
 def _extract_json_block(text: str) -> Dict[str, Any]:
     raw = (text or "").strip()
+    raw = re.sub(r"^```(?:json)?\s*", "", raw)
+    raw = re.sub(r"\s*```$", "", raw)
     m = re.search(r"\{.*\}", raw, flags=re.DOTALL)
     if not m:
         return {}
+    cand = m.group(0)
     try:
-        return json.loads(m.group(0))
+        return json.loads(cand)
     except Exception:
-        return {}
+        try:
+            return json.loads(cand, strict=False)
+        except Exception:
+            return {}
 
 
 def _needs_fresh_web_check(query: str, docs: List[Dict[str, Any]], time_scope: str) -> Tuple[bool, str]:
@@ -317,10 +607,10 @@ def build_self_correct_graph(
     max_hallucination_retries: int = 1,
 ):
     """
-    v2.2 Sprint 2 LangGraph 자가 교정 팩트체크 파이프라인:
-    - 극성 중립 검색어(search_query)로 Rerank 급락 방지 + 원문 극성(factual_claim) 판정 유지
-    - 복합 주장(atomic_claims >= 2) 절별 독립 검색·병렬 웹 보강·라운드 로빈 공정 병합
-    - Hard Cutoff(0.12) + 통합 Rerank + Fast-Fallback(0.05)
+    v2.2 Sprint 3 LangGraph 자가 교정 팩트체크 파이프라인:
+    - 극성 중립 검색 + 복합 주장 절별 독립·병렬 검색 + 라운드 로빈 공정 병합
+    - web_fallback 듀얼 쿼리(재작성+원문 의미) 통합 Rerank
+    - Pydantic JSON 구조화 출력 + 문서 인덱스 기반 결정론적 출처/URL 조립
     """
     call_llm = llm_fn or _make_llm_caller(model_name=llm_model, temperature=0.0)
 
@@ -400,7 +690,6 @@ def build_self_correct_graph(
         searched_queries: List[str] = []
 
         for claim in atomic_claims:
-            # 2차 재검색 시 이미 고신뢰 확보된 절은 재검색 생략
             if retry_count > 0 and claim_top_probs.get(claim, 0.0) >= high_conf_threshold:
                 continue
 
@@ -661,7 +950,7 @@ def build_self_correct_graph(
             "timings": timings,
         }
 
-    # 4) 실시간 웹·위키 검색 Fallback + 통합 Rerank 노드
+    # 4) 실시간 웹·위키 검색 Fallback + 듀얼 쿼리 통합 Rerank 노드
     def web_fallback(state: FactCheckState) -> FactCheckState:
         t0 = time.perf_counter()
         route_type = state.get("route_type", "FACTUAL_CLAIM")
@@ -680,11 +969,13 @@ def build_self_correct_graph(
 
             existing_docs = list(state.get("documents") or [])
             combined_pool = _merge_and_dedup_docs(existing_docs, web_docs, top_k=15)
-            rerank_q = state.get("search_query") or wm.get("web_query") or state.get("factual_claim") or query
+            primary_q = wm.get("web_query") or query
+            secondary_q = state.get("search_query") or state.get("factual_claim") or ""
 
-            reranked_all, rm = rerank_documents(
-                rerank_q,
-                combined_pool,
+            reranked_all, rm = _rerank_dual_query(
+                primary_q=primary_q,
+                secondary_q=secondary_q,
+                docs=combined_pool,
                 top_k=10,
                 route_type=route_type,
             )
@@ -730,7 +1021,7 @@ def build_self_correct_graph(
                 "timings": timings,
             }
 
-        # --- 복합 주장: 근거 부족 절별 병렬 웹·위키 보강 + 메인 스레드 통합 Rerank ---
+        # --- 복합 주장: 근거 부족 절별 병렬 웹·위키 보강 + 메인 스레드 듀얼 쿼리 통합 Rerank ---
         claim_docs = {c: list(v) for c, v in (state.get("claim_docs") or {}).items()}
         claim_top_probs = dict(state.get("claim_top_probs") or {})
         claim_queries = dict(state.get("claim_queries") or {})
@@ -767,9 +1058,16 @@ def build_self_correct_graph(
 
             existing_c = list(claim_docs.get(claim) or [])
             combined_c = _merge_and_dedup_docs(existing_c, w_docs, top_k=12)
-            rerank_q = neutralize_polarity_for_search(claim) or q_used
+            primary_q = wm.get("web_query") or q_used
+            secondary_q = neutralize_polarity_for_search(claim)
 
-            reranked_c, rm = rerank_documents(rerank_q, combined_c, top_k=8, route_type=route_type)
+            reranked_c, rm = _rerank_dual_query(
+                primary_q=primary_q,
+                secondary_q=secondary_q,
+                docs=combined_c,
+                top_k=8,
+                route_type=route_type,
+            )
             total_rerank_ms += float(rm.get("rerank_ms", 0.0))
 
             raw_top = max((float(d.get("rerank_prob", 0.0)) for d in reranked_c), default=0.0)
@@ -827,7 +1125,7 @@ def build_self_correct_graph(
             "timings": timings,
         }
 
-    # 5) 최종 팩트체크 리포트 생성 노드
+    # 5) 최종 팩트체크 리포트 생성 노드 (Pydantic JSON 구조화 출력 + 결정론적 마크다운/URL 조립)
     def generate_report(state: FactCheckState) -> FactCheckState:
         t0 = time.perf_counter()
         raw_q = state["raw_query"]
@@ -844,13 +1142,8 @@ def build_self_correct_graph(
         used_web = bool(state.get("used_web_fallback", False))
         ctx = _today_context()
 
-        cls_summary = (
-            json.dumps(cls_data, ensure_ascii=False)
-            if cls_data
-            else "1차 문체 분석 정보 없음(공식 근거 자료 중심으로 판정)"
-        )
         correction_block = (
-            f"\n[이전 초안 환각 검증 피드백 - 반드시 반영해 수정할 것 (단, 사용자에게 피드백/규칙 번호를 언급하지 말 것)]\n{feedback}\n"
+            f"\n[이전 초안 수정 지시 - 반드시 반영하되 사용자 문구에 지시/감사 이력을 절대 언급하지 말 것]\n{feedback}\n"
             if feedback
             else ""
         )
@@ -859,27 +1152,25 @@ def build_self_correct_graph(
             if is_multi
             else ""
         )
+        max_ctx_docs = 6 if is_multi else 5
+        ctx_docs = docs[:max_ctx_docs]
 
         prompt = (
             "너는 중립적이고 엄격한 대한민국 '공공·공신력 사료 기반 팩트체크 에이전트'다.\n"
-            f"현재 기준 날짜는 **{ctx['date_str']}**이다 (올해={ctx['year']}년, 내년/내년도={ctx['next_year']}년, 작년={ctx['prev_year']}년).\n"
-            "반드시 아래 [검색된 근거 자료]에만 기반해 답변하고, 근거에 없는 수치·법령·URL을 절대 지어내지 마라.\n\n"
-            "[핵심 원칙 및 신뢰도 등급(Tier 0~3) 규칙]\n"
-            "1. 말투나 문장부호·이중부정에 흔들리지 말고 [검증 대상 사실 명제] 원문의 실제 논리적 의미(긍정/부정 극성)가 사실과 일치하는지 판정하라.\n"
-            "2. 복합 주장(분해된 세부 사실 명제가 2개 이상)인 경우: 각 세부 명제의 참/거짓/미확인 여부를 개별적으로 대조하라. "
-            "참(사실 부합)과 거짓(거짓·왜곡)이 함께 섞여 있으면 최종 판정은 반드시 **`부분 사실·맥락 필요`**로 통일하고, "
-            "어느 부분이 사실이고 어느 부분이 거짓인지 한눈에 구분해 서술하라.\n"
-            "3. 주관적 평가가 분리된 경우([분리된 주관적 평가])는 사실 판정에서 제외하고 객관적 사실 명제만 검증하라.\n"
-            "4. 정량 수치·단위 대조: 근거 자료에 `g↔mg`(예: 2g=2,000mg), `만↔억`, `제외↔포함`, 연도·기간 등 환산·대조 가능한 수치가 있으면 "
-            "반드시 환산하여 주장과의 일치·모순 여부를 명확히 판정하라.\n"
-            "5. 시점 정확성: 현재 기준 날짜를 기준으로 '내년도/올해/작년'의 정확한 연도를 대조하라. "
-            "더 최신 발행일의 공식 자료(Tier 1/2)가 있다면 과거 연도 기사와 혼동하지 말고 해당 연도에 맞는 최신 근거를 우선 적용하라.\n"
-            "6. Tier 0(영구 사료·법령): `1차 원전`에 기재된 원전명(예: 『동국문헌비고』, 「예금자보호법」 등)을 반드시 정확히 인용하라.\n"
-            "7. Tier 1~2(정부·공공 / 주요 언론·공인 백과): 기관명·언론사와 발행 시점을 명시해 `\"[기관명] 자료(YYYY-MM-DD)에 따르면 ...\"` 형태로 설명하라.\n"
-            "8. Tier 3(SNS 미검증): 절대 사실·거짓 확정 근거로 쓰지 말고 반드시 `[SNS발 미검증 정보]` 태그를 붙여 맥락 참고용으로만 분리 표기하라.\n"
-            "9. 1차 문체 분석(RoBERTa)과 Tier 0/1/2 공식 근거가 충돌하면 반드시 공식 근거를 최우선으로 채택하라.\n"
-            "10. Tier 0~2 근거에서 명확한 확인이 불가능하면 반드시 `공식 자료 확인 불가(판단 유보)`로 판정하라.\n"
-            "11. 리포트 본문에 '원칙 7', '규칙 8', '제7항', '환각 감사 피드백' 같은 내부 지침 용어를 절대 노출하지 마라.\n"
+            f"현재 기준 날짜는 {ctx['date_str']}이다 (올해={ctx['year']}년, 내년/내년도={ctx['next_year']}년, 작년={ctx['prev_year']}년).\n"
+            "반드시 아래 [검색된 근거 자료]에만 기반해 판정하고, 근거에 없는 수치·법령·사건을 절대 지어내지 마라.\n\n"
+            "[판정 및 작성 규칙]\n"
+            "1. 이중부정·의문문에 흔들리지 말고 [검증 대상 사실 명제] 원문의 논리적 의미(긍정/부정 극성)가 사실과 일치하는지 판정하라.\n"
+            "2. 복합 주장(세부 사실 명제 2개 이상)은 claim_breakdowns에 각 명제를 개별 판정(TRUE/FALSE/PARTIAL/UNVERIFIED)하고, "
+            "참(TRUE)과 거짓(FALSE)이 함께 섞여 있으면 verdict_code는 반드시 PARTIAL로 통일하라.\n"
+            "3. [분리된 주관적 평가]는 사실 판정에서 제외하고 객관적 사실 명제만 검증하라.\n"
+            "4. 근거 자료에 g↔mg(예: 2g=2,000mg), 만↔억, 기간·연도 등 환산·대조 가능한 수치가 있으면 반드시 환산해 일치·모순 여부를 판정하라.\n"
+            "5. Tier 0 문서는 '1차 원전' 명칭(예: 『동국문헌비고』, 「대한제국 칙령 제41호」 등)을 정확히 인용하고, "
+            "Tier 1–2 문서는 기관명·언론사와 발행 시점을 밝혀 서술하라.\n"
+            "6. Tier 3 문서는 확정 근거로 쓰지 말고 반드시 '[SNS발 미검증 정보]' 표시를 붙여 참고 맥락으로만 구분하라.\n"
+            "7. Tier 0–2 근거에서 확인이 불가능하면 verdict_code를 UNVERIFIED로 판정하라.\n"
+            "8. 문장 안에 URL을 직접 적지 말고, 실제 근거로 참조한 문서 번호(1부터 시작하는 정수)만 cited_doc_indices 배열에 넣어라.\n"
+            "9. '원칙 7', '규칙 8', '지침', '환각 감사' 같은 내부 용어와 물결표(~)를 사용하지 마라(기간 표기는 '–' 또는 '2008년부터 2012년까지' 사용).\n"
             f"{correction_block}\n"
             f"[사용자 원문 질문]\n{raw_q}\n"
             f"[정규화된 핵심 주장]\n{norm_q}\n"
@@ -890,27 +1181,42 @@ def build_self_correct_graph(
             f"- 분리된 주관적 평가: {subjective_part}\n"
             f"- 추정 시점(time_scope): {time_scope}\n"
             f"- 실시간 웹 검색 보강 여부: {'사용함' if used_web else '미사용(로컬 KB 충족)'}\n\n"
-            f"[1차 AI 분류기(RoBERTa) 결과]\n{cls_summary}\n\n"
-            f"[검색된 근거 자료 (Tier 0~3)]\n{_format_docs_for_prompt(docs, max_docs=6 if is_multi else 5)}\n\n"
-            "아래 4개 마크다운 섹션 형식을 정확히 지켜 한국어로 작성하라:\n"
-            "### 1. 최종 판정\n"
-            "- **[사실 부합 / 부분 사실·맥락 필요 / 거짓·왜곡 의심 / 공식 자료 확인 불가]** 중 하나를 굵게 선택해 한 줄 결론 작성\n\n"
-            "### 2. AI 분류기(RoBERTa) 1차 문체 분석\n"
-            "- 전달된 분류기 결과(정상 확률 vs 왜곡 의심 확률) 요약 및 공식 근거와의 관계 설명\n\n"
-            "### 3. 공신력 사료·공식 자료 대조 결과\n"
-            "- 근거 문서의 출처·발행일·1차 원전명·핵심 내용을 인용해 구체적으로 대조 설명 (복합 주장은 세부 주장별로 구분, Tier 3는 `[SNS발 미검증 정보]` 구분)\n\n"
-            "### 4. 참고 출처\n"
-            "- 검색된 근거 자료에 실제로 존재하는 항목만 `[Tier X] 출처, 제목 (발행일), URL` 형식으로 나열"
+            f"[검색된 근거 자료 (문서 1~{len(ctx_docs)})]\n{_format_docs_for_prompt(ctx_docs, max_docs=max_ctx_docs)}\n\n"
+            "반드시 아래 JSON 스키마만 출력하라(마크다운 설명 금지):\n"
+            "{\n"
+            "  \"verdict_code\": \"TRUE | PARTIAL | FALSE | UNVERIFIED\",\n"
+            "  \"one_line_summary\": \"최종 판정 근거 한 줄 핵심 요약 (40~110자)\",\n"
+            "  \"claim_breakdowns\": [\n"
+            "    {\"claim\": \"세부 사실 명제 (단일 주장이면 빈 배열 [] 가능)\", \"verdict\": \"TRUE | FALSE | PARTIAL | UNVERIFIED\", \"explanation\": \"해당 명제 대조 설명\"}\n"
+            "  ],\n"
+            "  \"evidence_bullets\": [\n"
+            "    \"[출처명(YYYY-MM-DD)] 근거 대조 핵심 내용 1\",\n"
+            "    \"[출처명(YYYY-MM-DD)] 근거 대조 핵심 내용 2\"\n"
+            "  ],\n"
+            "  \"cited_doc_indices\": [1, 2]\n"
+            "}"
         )
 
-        draft = call_llm(prompt).strip()
+        raw_out = call_llm(prompt).strip()
+        parsed = _extract_json_block(raw_out)
+
+        if parsed and ("verdict_code" in parsed or "evidence_bullets" in parsed or "one_line_summary" in parsed):
+            structured_obj = _build_structured_report(parsed, ctx_docs)
+            draft = _render_markdown_from_structured(structured_obj, cls_data)
+        else:
+            # 테스트 목(mock) 또는 비JSON 폴백 응답 하위 호환 처리
+            draft = _sanitize_output_text(raw_out)
+            structured_obj = _fallback_structured_from_markdown(draft, ctx_docs)
+
+        structured_dict = _model_to_dict(structured_obj)
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         trace = list(state.get("trace") or [])
         trace.append(
             {
                 "node": "generate_report",
-                "doc_count": len(docs),
+                "doc_count": len(ctx_docs),
                 "is_retry": bool(feedback),
+                "verdict_code": structured_obj.verdict_code,
                 "elapsed_ms": elapsed_ms,
             }
         )
@@ -919,6 +1225,7 @@ def build_self_correct_graph(
 
         return {
             "draft_report": draft,
+            "structured_report": structured_dict,
             "final_report": draft,
             "trace": trace,
             "timings": timings,
@@ -934,16 +1241,26 @@ def build_self_correct_graph(
         retries = int(state.get("hallucination_retries", 0))
         ctx = _today_context()
 
-        allowed_urls = {str(d.get("url") or "").strip() for d in docs if d.get("url")}
+        allowed_urls = set()
+        for d in docs:
+            u = str(d.get("url") or "").strip()
+            if u:
+                allowed_urls.add(u)
+                allowed_urls.add(urllib.parse.unquote(u))
+
         cited_urls = set(re.findall(r"https?://[^\s\)\]>]+", draft))
-        fabricated_urls = [u for u in cited_urls if u.rstrip(".,;") not in allowed_urls]
+        fabricated_urls = [
+            u for u in cited_urls
+            if u.rstrip(".,;") not in allowed_urls
+            and urllib.parse.unquote(u.rstrip(".,;")) not in allowed_urls
+        ]
 
         passed = True
         feedback = ""
 
         if fabricated_urls:
             passed = False
-            feedback = f"근거 문서에 없는 URL이 포함됨: {', '.join(fabricated_urls[:2])}. 반드시 제공된 근거 URL만 인용하세요."
+            feedback = f"근거 문서에 없는 URL이 포함됨: {', '.join(fabricated_urls[:2])}. 반드시 제공된 근거 문서 번호만 인용하세요."
         elif docs:
             prompt = (
                 f"당신은 팩트체크 리포트 환각(Hallucination) 감사관입니다. 현재 날짜는 {ctx['date_str']}입니다 "

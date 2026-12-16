@@ -68,6 +68,22 @@ def _build_non_verifiable_report(decision: RouteDecision) -> str:
     )
 
 
+def _build_non_verifiable_structured(decision: RouteDecision) -> Dict[str, Any]:
+    reason = decision.reason or "주관적 가치판단, 의견 또는 비방 표현에 해당합니다."
+    return {
+        "verdict_code": "NON_VERIFIABLE",
+        "verdict_label": "검증 대상 아님 (주관적 평가·비방)",
+        "one_line_summary": reason,
+        "claim_breakdowns": [],
+        "evidence_bullets": [
+            "본 팩트체크 에이전트는 정치적 중립성 원칙에 따라 욕설·비방·단순 가치판단에 대해서는 사실/거짓 판정을 수행하지 않습니다.",
+            "특정 사건, 정책, 통계, 판결, 역사적 기록 등 객관적 근거로 확인 가능한 사실 명제 형태로 질문해 주시면 공식 자료를 바탕으로 검증해 드립니다.",
+        ],
+        "cited_doc_indices": [],
+        "cited_sources": [],
+    }
+
+
 def run_factcheck_agent(question: str, llm_model: str = LLM_MODEL) -> Dict[str, Any]:
     # Stage 1: 입력 정규화 (말투·기호 불변성 확보)
     normalized_q = normalize_query(question)
@@ -78,6 +94,7 @@ def run_factcheck_agent(question: str, llm_model: str = LLM_MODEL) -> Dict[str, 
     if decision.route_type == "ABUSE_OR_OPINION":
         return {
             "answer": _build_non_verifiable_report(decision),
+            "structured_report": _build_non_verifiable_structured(decision),
             "classifier": None,
             "sources": [],
             "normalized_query": normalized_q,
@@ -108,7 +125,7 @@ def run_factcheck_agent(question: str, llm_model: str = LLM_MODEL) -> Dict[str, 
     # Stage 3: 1차 AI 문체 분류 (KLUE-RoBERTa)
     cls_data = classify_news_style(target_claim)
 
-    # Stage 4: v2.2 LangGraph 자가 교정 검증 루프
+    # Stage 4: v2.2 LangGraph 자가 교정 검증 루프 (Pydantic JSON 구조화 출력 포함)
     graph_out = run_self_correct_factcheck(
         question=question,
         normalized_query=normalized_q,
@@ -127,6 +144,7 @@ def run_factcheck_agent(question: str, llm_model: str = LLM_MODEL) -> Dict[str, 
 
     return {
         "answer": graph_out.get("final_report", ""),
+        "structured_report": graph_out.get("structured_report"),
         "classifier": cls_data,
         "sources": graph_out.get("documents") or [],
         "normalized_query": normalized_q,
@@ -157,6 +175,13 @@ def main() -> None:
         print(f"[중립 검색어] {res['search_query']}")
     if len(res.get("atomic_claims") or []) >= 2:
         print(f"[원자 주장 분해] {res['atomic_claims']}")
+    sr = res.get("structured_report") or {}
+    if sr:
+        print(
+            f"[구조화 판정] {sr.get('verdict_code')} ({sr.get('verdict_label')}) | "
+            f"세부주장={len(sr.get('claim_breakdowns') or [])}건 | "
+            f"인용출처={len(sr.get('cited_sources') or [])}건"
+        )
     print(
         f"[자가 교정 상태] 근거평가={res.get('evidence_grade')} | "
         f"웹보강={res.get('used_web_fallback')} | 환각통과={res.get('hallucination_passed')}"
