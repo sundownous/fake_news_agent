@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import hashlib
 import html
 import re
@@ -124,6 +126,23 @@ _STOP_TOKENS = {
     "팩트체크", "사실체크", "사실여부", "여부",
 }
 
+# 위키백과 AND 검색 실패를 유발하는 추상 검증 서술어 (개체 검색 시 제거)
+_WIKI_ABSTRACT_WORDS = {
+    "시행", "기간", "완공", "연도", "현황", "개수", "사실관계", "법적", "근거",
+    "도입", "허용", "지정", "합법", "불법", "처벌", "유무", "가능", "공식",
+    "발표", "확정", "유통", "반영", "환전", "신청", "직접", "존재", "포함",
+    "제외", "관련", "대한", "내용", "정보", "진위", "검증", "확인", "기준",
+    "등재", "함께", "같은", "해에", "역사적", "국제법상", "독점", "지점",
+}
+
+# 위키백과 핵심 표제어 축약 시 덜어낼 일반 수식어
+_WIKI_GENERIC_MODIFIERS = {
+    "대한민국", "한국", "국내", "일반", "국민", "성인", "하루", "일일",
+    "건강한", "모든", "전체", "주변", "내년", "내년도", "올해", "작년", "최근",
+}
+
+_KO_SIMPLE_PARTICLE_RE = re.compile(r"(?:은|는|이|가|을|를|의|와|과|에서|으로|로|에|도|만)$")
+
 
 def _clean_text(raw: str) -> str:
     txt = html.unescape(raw or "")
@@ -190,6 +209,70 @@ def _relax_query_to_keywords(query: str, max_tokens: int = 5) -> str:
     return " ".join(kept) if kept else query
 
 
+def _strip_particle(tok: str) -> str:
+    if len(tok) >= 3 and re.match(r"^[가-힣]+$", tok):
+        stripped = _KO_SIMPLE_PARTICLE_RE.sub("", tok)
+        if len(stripped) >= 2:
+            return stripped
+    return tok
+
+
+def _build_wiki_search_queries(query: str) -> Tuple[List[str], Optional[str]]:
+    """
+    위키백과 MediaWiki AND-검색에서 긴 서술어 쿼리가 표제어를 놓치는 현상을 막기 위해
+    (1) 핵심 개체 쿼리 목록(최대 3개)과 (2) 최후 보완용 대표 주어 개체명(1개)을 생성합니다.
+    """
+    raw_tokens = re.findall(r"[0-9A-Za-z가-힣]+", query or "")
+    norm_tokens: List[str] = []
+    for t in raw_tokens:
+        st = _strip_particle(t)
+        if st in _STOP_TOKENS:
+            continue
+        if re.search(r"(던데|더라|는데|나요|인가요|이야|야|임|함|했다|한다|된다|이다|였다|으며|았고|었고)$", st) and len(st) >= 3:
+            continue
+        if st not in norm_tokens:
+            norm_tokens.append(st)
+
+    core_tokens = [t for t in norm_tokens if t not in _WIKI_ABSTRACT_WORDS]
+    entity_tokens = [
+        t for t in core_tokens
+        if t not in _WIKI_GENERIC_MODIFIERS and not re.match(r"^\d{1,4}(?:년|월|일)$", t)
+    ]
+
+    candidates: List[str] = []
+
+    def _add(q_str: str) -> None:
+        s = re.sub(r"\s+", " ", (q_str or "")).strip()
+        if len(s) >= 2 and s not in candidates:
+            candidates.append(s)
+
+    # 1) 핵심 개체 쿼리 우선 (긴 서술어 7어절 원문 대신 추상어를 제거한 2~4어절)
+    if core_tokens:
+        _add(" ".join(core_tokens[:4]))
+    if entity_tokens:
+        _add(" ".join(entity_tokens[:3]))
+        if len(entity_tokens) >= 3:
+            # 예: "4대강 살리기 사업" -> "4대강 사업", "4대강 살리기"
+            _add(f"{entity_tokens[0]} {entity_tokens[-1]}")
+            _add(f"{entity_tokens[0]} {entity_tokens[1]}")
+
+    # 짧은 원문이면 원문 자체도 후보에 포함
+    if len(raw_tokens) <= 5:
+        _add(query)
+
+    if not candidates:
+        _add(_relax_query_to_keywords(query, max_tokens=4))
+
+    # 최후 보완용 대표 주어 개체 (예: "한국은행", "경복궁")
+    head_entity: Optional[str] = None
+    for tok in entity_tokens or core_tokens:
+        if len(tok) >= 2 and not tok.isdigit():
+            head_entity = tok
+            break
+
+    return candidates[:3], head_entity
+
+
 def classify_domain_tier(url: str, publisher: str = "") -> Tuple[int, str]:
     """URL 도메인 및 발행처명을 분석해 (source_tier, 호스트/발행처명)을 반환합니다."""
     pub = (publisher or "").strip()
@@ -222,20 +305,22 @@ def classify_domain_tier(url: str, publisher: str = "") -> Tuple[int, str]:
     return 3, pub or host
 
 
-def _search_via_wikipedia(query: str, max_results: int = 3, timeout: int = 6) -> List[Dict[str, str]]:
+def _search_via_wikipedia(query: str, max_results: int = 4, timeout: int = 6) -> List[Dict[str, str]]:
     """
-    한국어 위키백과 MediaWiki API로 상시·제도·역사·과학 사실(Evergreen Fact)을 조회합니다.
-    뉴스 RSS가 취약한 상시 제도(환승제도, 4대강 사업, 한국은행 기능, WHO 기준 등)를 보완합니다.
+    한국어 위키백과 MediaWiki API 다단계 개체 검색:
+    1) 추상 검증어를 제거한 핵심 개체 쿼리(최대 2~3회)로 표제어를 병합 수집하고
+    2) 수집된 표제어가 부족하면 대표 주어 개체명(예: 한국은행, 경복궁)으로 보완한 뒤
+    3) 단일 배치 요청으로 도입부 본문(최대 1,200자)을 조회합니다.
     """
     api_url = "https://ko.wikipedia.org/w/api.php"
     headers = {"User-Agent": "FactcheckCapstoneBot/2.2 (academic research)"}
 
-    def _query_titles(srsearch: str) -> List[str]:
+    def _query_titles(srsearch: str, limit: int = 3) -> List[str]:
         params = {
             "action": "query",
             "list": "search",
             "srsearch": srsearch,
-            "srlimit": max_results,
+            "srlimit": limit,
             "srnamespace": 0,
             "format": "json",
         }
@@ -244,11 +329,32 @@ def _search_via_wikipedia(query: str, max_results: int = 3, timeout: int = 6) ->
         hits = r.json().get("query", {}).get("search", [])
         return [str(h.get("title") or "").strip() for h in hits if h.get("title")]
 
-    titles = _query_titles(query)
-    if not titles:
-        relaxed = _relax_query_to_keywords(query, max_tokens=4)
-        if relaxed and relaxed != query:
-            titles = _query_titles(relaxed)
+    search_queries, head_entity = _build_wiki_search_queries(query)
+
+    titles: List[str] = []
+    seen_titles = set()
+
+    def _append_titles(found: List[str]) -> None:
+        for t in found:
+            if t not in seen_titles:
+                seen_titles.add(t)
+                titles.append(t)
+
+    # 1~2단계 핵심 개체 쿼리 병합 수집 (Case 10 같은 긴 쿼리 표제어 누락 차단)
+    for idx, sq in enumerate(search_queries):
+        try:
+            _append_titles(_query_titles(sq, limit=3))
+        except Exception:
+            continue
+        if len(titles) >= max_results and idx >= 1:
+            break
+
+    # 3단계: 여전히 후보가 부족(<2건)하면 대표 주어 개체명으로 보완 (Case 28·29 대응)
+    if len(titles) < 2 and head_entity and head_entity not in search_queries:
+        try:
+            _append_titles(_query_titles(head_entity, limit=2))
+        except Exception:
+            pass
 
     if not titles:
         return []
@@ -258,33 +364,45 @@ def _search_via_wikipedia(query: str, max_results: int = 3, timeout: int = 6) ->
         "prop": "extracts|info",
         "exintro": 1,
         "explaintext": 1,
-        "exchars": 700,
+        "exchars": 1200,
         "inprop": "url",
-        "titles": "|".join(titles[:max_results]),
+        "titles": "|".join(titles[: max_results + 1]),
         "format": "json",
     }
     r2 = requests.get(api_url, params=extract_params, headers=headers, timeout=timeout)
     r2.raise_for_status()
     pages = r2.json().get("query", {}).get("pages", {})
 
-    rows: List[Dict[str, str]] = []
+    # 원래 검색 순위 순서를 보존해 반환
+    by_title: Dict[str, Dict[str, str]] = {}
     for p in pages.values():
         title = str(p.get("title") or "").strip()
         extract = re.sub(r"\s+", " ", str(p.get("extract") or "")).strip()
         fullurl = str(p.get("fullurl") or f"https://ko.wikipedia.org/wiki/{urllib.parse.quote(title)}").strip()
         if not title or len(extract) < 30:
             continue
-        rows.append(
-            {
-                "title": title,
-                "body": extract,
-                "url": fullurl,
-                "published_at": "",
-                "publisher": "한국어 위키백과",
-                "provider": "wikipedia",
-            }
-        )
-    return rows
+        by_title[title] = {
+            "title": title,
+            "body": extract,
+            "url": fullurl,
+            "published_at": "",
+            "publisher": "한국어 위키백과",
+            "provider": "wikipedia",
+        }
+
+    ordered_rows: List[Dict[str, str]] = []
+    for t in titles:
+        if t in by_title:
+            ordered_rows.append(by_title[t])
+        if len(ordered_rows) >= max_results:
+            break
+    for t, row in by_title.items():
+        if len(ordered_rows) >= max_results:
+            break
+        if row not in ordered_rows:
+            ordered_rows.append(row)
+
+    return ordered_rows
 
 
 def _search_via_ddg(query: str, max_results: int = 5) -> List[Dict[str, str]]:
@@ -329,7 +447,7 @@ def _search_via_google_news_rss(query: str, max_results: int = 5, timeout: int =
     """Google News 한국어 RSS에서 최신 정부·언론 보도를 조회합니다."""
     params = urllib.parse.urlencode({"q": query, "hl": "ko", "gl": "KR", "ceid": "KR:ko"})
     url = f"https://news.google.com/rss/search?{params}"
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; FactcheckAgentV2/3.3)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; FactcheckAgentV2/3.4)"}
     resp = requests.get(url, headers=headers, timeout=timeout)
     resp.raise_for_status()
 
@@ -363,7 +481,7 @@ def web_search_fallback(
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """
     로컬 KB에서 근거가 부족할 때 실행되는 실시간 웹·백과 보강 Fallback입니다.
-    [1] 한국어 위키백과 API(상시·제도·역사·과학), [2] Google News RSS(최신 보도),
+    [1] 한국어 위키백과 API(다단계 개체 검색), [2] Google News RSS(최신 보도),
     [3] DuckDuckGo(일반 웹)를 병합·정제하여 통합 Cross-Encoder Reranker에 넘깁니다.
     """
     t0 = time.perf_counter()
@@ -373,9 +491,9 @@ def web_search_fallback(
     providers_used: List[str] = []
     errors: List[str] = []
 
-    # 1) 한국어 위키백과 API (Evergreen 상시·제도·과거 사실 보강)
+    # 1) 한국어 위키백과 API (Evergreen 상시·제도·과거 사실 다단계 개체 보강)
     try:
-        wiki_rows = _search_via_wikipedia(clean_q, max_results=3)
+        wiki_rows = _search_via_wikipedia(clean_q, max_results=4)
         if wiki_rows:
             raw_rows.extend(wiki_rows)
             providers_used.append("wikipedia")
@@ -397,10 +515,9 @@ def web_search_fallback(
     except Exception as e:
         errors.append(f"rss:{e}")
 
-    # 3) DuckDuckGo 웹 검색 (불필요한 '공식 발표' 강제 부착 제거)
+    # 3) DuckDuckGo 웹 검색
     try:
-        ddg_q = effective_q
-        ddg_rows = _search_via_ddg(ddg_q, max_results=max(3, max_results // 2))
+        ddg_rows = _search_via_ddg(effective_q, max_results=max(3, max_results // 2))
         if ddg_rows:
             raw_rows.extend(ddg_rows)
             providers_used.append("duckduckgo")
@@ -471,7 +588,7 @@ def web_search_fallback(
             }
         )
 
-    out_limit = max(max_results + 4, 8)
+    out_limit = max(max_results + 6, 12)
     final_docs = docs[:out_limit]
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     return final_docs, {

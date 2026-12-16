@@ -72,7 +72,7 @@ def run_factcheck_agent(question: str, llm_model: str = LLM_MODEL) -> Dict[str, 
     # Stage 1: 입력 정규화 (말투·기호 불변성 확보)
     normalized_q = normalize_query(question)
 
-    # Stage 2: 중립·비식별 발화 유형 라우터
+    # Stage 2: 중립·비식별 발화 유형 라우터 (복합 주장 원자 분해 + 검색 전용 극성 중립화 포함)
     decision = route_utterance(normalized_q, llm_model=llm_model)
 
     if decision.route_type == "ABUSE_OR_OPINION":
@@ -83,6 +83,8 @@ def run_factcheck_agent(question: str, llm_model: str = LLM_MODEL) -> Dict[str, 
             "normalized_query": normalized_q,
             "route_type": decision.route_type,
             "factual_claim": "",
+            "search_query": "",
+            "atomic_claims": [],
             "subjective_part": decision.subjective_part,
             "time_scope": decision.time_scope,
             "search_metrics": None,
@@ -99,21 +101,20 @@ def run_factcheck_agent(question: str, llm_model: str = LLM_MODEL) -> Dict[str, 
             ],
         }
 
-    target_claim = (
-        decision.factual_claim
-        if decision.route_type == "MIXED_CLAIM" and decision.factual_claim
-        else normalized_q
-    )
+    target_claim = decision.factual_claim or normalized_q
+    search_q = decision.search_query or target_claim
+    atomic_claims = list(decision.atomic_claims) if decision.atomic_claims else [target_claim]
 
     # Stage 3: 1차 AI 문체 분류 (KLUE-RoBERTa)
     cls_data = classify_news_style(target_claim)
 
-    # Stage 4: Phase 3 LangGraph 자가 교정 검증 루프
-    # (Hybrid Search + Cross-Encoder Rerank -> Grader -> Query Rewrite / Web Fallback -> Report -> Hallucination Check)
+    # Stage 4: v2.2 LangGraph 자가 교정 검증 루프
     graph_out = run_self_correct_factcheck(
         question=question,
         normalized_query=normalized_q,
         factual_claim=target_claim,
+        search_query=search_q,
+        atomic_claims=atomic_claims,
         subjective_part=decision.subjective_part or "",
         route_type=decision.route_type,
         time_scope=decision.time_scope,
@@ -131,6 +132,8 @@ def run_factcheck_agent(question: str, llm_model: str = LLM_MODEL) -> Dict[str, 
         "normalized_query": normalized_q,
         "route_type": decision.route_type,
         "factual_claim": target_claim,
+        "search_query": search_q,
+        "atomic_claims": atomic_claims,
         "subjective_part": decision.subjective_part,
         "time_scope": decision.time_scope,
         "search_metrics": search_metrics,
@@ -143,13 +146,17 @@ def run_factcheck_agent(question: str, llm_model: str = LLM_MODEL) -> Dict[str, 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="통합 팩트체크 에이전트 v2.1 (Phase 3 LangGraph) CLI 테스트")
+    parser = argparse.ArgumentParser(description="통합 팩트체크 에이전트 v2.2 (LangGraph) CLI 테스트")
     parser.add_argument("--question", type=str, required=True)
     args = parser.parse_args()
 
     res = run_factcheck_agent(args.question)
     print(f"\n[정규화 입력] {res['normalized_query']}")
     print(f"[라우팅 결과] {res['route_type']} (시점: {res['time_scope']})")
+    if res.get("search_query"):
+        print(f"[중립 검색어] {res['search_query']}")
+    if len(res.get("atomic_claims") or []) >= 2:
+        print(f"[원자 주장 분해] {res['atomic_claims']}")
     print(
         f"[자가 교정 상태] 근거평가={res.get('evidence_grade')} | "
         f"웹보강={res.get('used_web_fallback')} | 환각통과={res.get('hallucination_passed')}"
