@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
+from src.api.image_check_router import router as image_check_router
 from typing import Any, Dict, List, Optional
+from src.api.bug_report_router import router as bug_report_router
+
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -19,7 +22,8 @@ app = FastAPI(
     ),
     version="2.2.0",
 )
-
+app.include_router(bug_report_router)
+app.include_router(image_check_router)
 
 class FactCheckRequest(BaseModel):
     question: str = Field(..., min_length=2, description="팩트체크할 뉴스 제목, 주장 또는 질문")

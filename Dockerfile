@@ -20,5 +20,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src ./src
 COPY mlops ./mlops
 COPY app.py .
+COPY pages ./pages
 
 EXPOSE 8000 8501 5000
