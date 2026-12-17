@@ -1,5 +1,6 @@
 import html
 import os
+from src.ui.bug_report_panel import render_bug_report_sidebar
 from typing import Any, Dict, List
 
 import requests
@@ -438,6 +439,11 @@ with st.sidebar:
     if st.button("🗑️ 대화 기록 초기화", use_container_width=True):
         st.session_state.pop("messages", None)
         st.rerun()
+    render_bug_report_sidebar(
+        api_base_url=API_BASE_URL,
+        api_online=api_online,
+        messages=st.session_state.get("messages", []),
+    )
 
 if "messages" not in st.session_state:
     st.session_state["messages"] = [
