@@ -11,3 +11,7 @@ mlruns/
 data/fts_index.db*
 data/sync_history.jsonl
 data/kb_stats.json
+
+# Local DB & APK
+data/bug_reports.db
+*.apk
